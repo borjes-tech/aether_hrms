@@ -1,0 +1,13 @@
+<page extends="/hr/employees/{id}" roles="perf_admin" title="Growth" section="Appraisals" params="employee={id}" sort="72">
+  <view type="list" model="perf_appraisal" source="list_appraisals">
+    <columns>
+      <column field="cycle" label="Cycle"/>
+      <column field="manager" label="Reviewer"/>
+      <column field="final_score" label="Score"/>
+      <column field="final_rating" label="Rating"/>
+      <column field="published_on" label="Published" fieldType="date"/>
+      <column field="phase" label="Phase" fieldType="badge"/>
+    </columns>
+    <empty title="No appraisals" description="Appraisals appear here once this person is in a review cycle."/>
+  </view>
+</page>

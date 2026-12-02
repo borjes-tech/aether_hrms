@@ -1,0 +1,7 @@
+[[term]]
+id = "approvals_inbox"
+term = "Approvals"
+aliases = ["Inbox"]
+definition = "Every request across the HR apps waiting for your decision, with a link to where it is decided."
+pages = ["/hr/approvals", "/hr/home"]
+manual = "index"

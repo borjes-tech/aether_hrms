@@ -312,4 +312,9 @@ handler! {
     fn list_requisitions(input: Search) -> Vec<Record> {
         list(input)
     }
+
+    /// Requisitions still waiting for a decision (the reject form's picker).
+    fn pending_requisitions(_: Empty) -> Vec<Record> {
+        list(Search { state: Some("pending".into()), position: None })
+    }
 }

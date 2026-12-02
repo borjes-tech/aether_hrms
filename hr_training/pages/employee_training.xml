@@ -1,0 +1,13 @@
+<page extends="/hr/employees/{id}" roles="training_admin" title="Growth" section="Training" params="employee={id}" sort="74">
+  <view type="list" model="trn_enrolment" source="list_enrolments">
+    <columns>
+      <column field="course" label="Course"/>
+      <column field="session" label="Session"/>
+      <column field="state" label="State" fieldType="badge"/>
+      <column field="score" label="Score"/>
+      <column field="passed" label="Passed" fieldType="boolean"/>
+      <column field="certificate" label="Certificate"/>
+    </columns>
+    <empty title="No training" description="Courses this person enrols in appear here."/>
+  </view>
+</page>

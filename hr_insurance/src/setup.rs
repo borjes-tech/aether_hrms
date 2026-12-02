@@ -7,7 +7,8 @@ use crate::common::{currency_places, require, require_staff, Record};
 
 #[derive(Deserialize)]
 struct NewInsurer {
-    code: String,
+    #[serde(default)]
+    code: Option<String>,
     name: String,
     #[serde(default)]
     contact_email: Option<String>,
@@ -17,7 +18,8 @@ struct NewInsurer {
 
 #[derive(Deserialize)]
 struct NewPlan {
-    code: String,
+    #[serde(default)]
+    code: Option<String>,
     name: String,
     insurer: String,
     #[serde(default = "standard")]
@@ -91,7 +93,7 @@ fn insurer(input: NewInsurer) -> Result<Record> {
     }
     db::create(
         "ins_insurer",
-        &json!({ "code": input.code.trim().to_uppercase(), "name": input.name, "contact_email": input.contact_email, "contact_phone": input.contact_phone, "is_active": true }),
+        &json!({ "code": crate::common::new_code("ins_insurer", input.code.as_deref(), &input.name)?.to_uppercase(), "name": input.name, "contact_email": input.contact_email, "contact_phone": input.contact_phone, "is_active": true }),
     )
     .map_err(|e| e.or("could not create the insurer (the code may be taken)"))
 }
@@ -120,7 +122,7 @@ fn plan(input: NewPlan) -> Result<Record> {
     db::create(
         "ins_plan",
         &json!({
-            "code": input.code.trim().to_uppercase(), "name": input.name, "insurer": input.insurer, "coverage_type": input.coverage_type,
+            "code": crate::common::new_code("ins_plan", input.code.as_deref(), &input.name)?.to_uppercase(), "name": input.name, "insurer": input.insurer, "coverage_type": input.coverage_type,
             "currency": currency, "member_limit": input.member_limit.with_scale(places)?, "deductible": deductible.with_scale(places)?,
             "copay_percent": percent("a copay", input.copay_percent)?, "network_only": input.network_only,
             "preauth_threshold": input.preauth_threshold.map(|d| d.with_scale(places)).transpose()?,

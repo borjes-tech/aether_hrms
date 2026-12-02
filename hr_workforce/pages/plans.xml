@@ -1,0 +1,12 @@
+<page route="/hr/workforce/plans" title="Staffing plans" model="wf_plan" menu_group="Workforce" icon="clipboard-list" sort="20">
+  <view type="list" model="wf_plan" source="list_staffing_plans" open="/hr/workforce/plans/{id}" create="/hr/workforce/plans/new" create_label="New plan">
+    <columns>
+      <column field="name" label="Plan"/>
+      <column field="period_from" label="From" fieldType="date"/>
+      <column field="period_to" label="To" fieldType="date"/>
+      <column field="total_budget" label="Budget"/>
+      <column field="state" label="State" fieldType="badge"/>
+    </columns>
+    <empty title="No staffing plans" description="A plan says how many people each position may hire in a period; requisitions draw on it."/>
+  </view>
+</page>

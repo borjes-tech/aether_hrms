@@ -1,16 +1,24 @@
-<page route="/hr/workforce" title="Workforce planning" model="wf_requisition" icon="users-round">
-  <view type="list" model="wf_requisition" source="list_requisitions">
+<page route="/hr/workforce" title="Requisitions" model="wf_requisition" menu_group="Workforce" icon="users-round" sort="10">
+  <view type="list" model="wf_requisition" source="list_requisitions" create="/hr/workforce/request" create_label="Ask to hire">
+    <filter field="state" label="State" options="Pending=pending,Approved=approved,Rejected=rejected,Filled=filled,Cancelled=cancelled"/>
     <columns>
       <column field="reference" label="Reference"/>
       <column field="position" label="Position"/>
+      <column field="reason" label="Reason" fieldType="badge"/>
       <column field="seats" label="Seats"/>
       <column field="seats_filled" label="Filled"/>
-      <column field="state" label="State"/>
+      <column field="needed_by" label="Needed by" fieldType="date"/>
+      <column field="state" label="State" fieldType="badge"/>
     </columns>
     <actions>
-      <action name="approve" label="Approve" function="approve_requisition"/>
-      <action name="reject" label="Reject" function="reject_requisition"/>
+      <action name="approve" label="Approve" function="approve_requisition" confirm="Approve this requisition?"/>
+      <action name="hire" label="Start hiring" function="start_hiring" confirm="Open a recruitment opening for this requisition?"/>
+      <action name="withdraw" label="Withdraw" function="withdraw_requisition" confirm="Withdraw this requisition?" danger="true"/>
     </actions>
-    <empty title="No requisitions" description="Requests to hire appear here."/>
+    <empty title="No requisitions" description="Use Ask to hire when a team needs a new person or a replacement."/>
   </view>
+  <tiles title="More" cols="2">
+    <tile label="Reject a requisition" description="Say why it is not approved" href="/hr/workforce/reject" icon="x-circle"/>
+    <tile label="Staffing plans" description="Hires planned for a period, with budget" href="/hr/workforce/plans" icon="clipboard-list"/>
+  </tiles>
 </page>

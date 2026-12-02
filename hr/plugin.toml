@@ -12,6 +12,8 @@ See docs/design.md in this plugin (hr/docs/design.md).
 """
 authors = [{ name = "Aether", email = "hello@aether.local" }]
 dependencies = ["party", "country", "currency", "company", "base_ui"]
+# Hiring goes through these when installed; without both, the plain New employee form is offered.
+optional_dependencies = ["hr_enrollment", "hr_recruitment"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call", "report::export"]
 access_models = [
   { name = "department", permissions = ["read", "write"] },

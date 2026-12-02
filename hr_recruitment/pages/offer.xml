@@ -1,0 +1,24 @@
+<page route="/hr/recruitment/offers/{id}" title="Offer" model="rec_offer" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" source="get_offer">
+    <header>
+      <button label="Approve" function="approve_offer" confirm="Approve this offer?"/>
+      <button label="Send" function="send_offer" confirm="Send this offer to the candidate?"/>
+      <button label="Accepted" function="accept_offer" confirm="The candidate accepted?"/>
+      <button label="Declined" function="decline_offer" confirm="The candidate declined?"/>
+      <button label="Hire" function="complete_hire" confirm="Create the employee from this offer?"/>
+      <button label="Withdraw" function="withdraw_offer" confirm="Withdraw this offer?"/>
+    </header>
+    <statusbar field="status" options="draft, approved, sent, accepted, declined"/>
+    <group title="Offer" cols="2">
+      <field name="application" label="Application" fieldType="many2one" readonly="true"/>
+      <field name="position" label="Position" fieldType="many2one" readonly="true"/>
+      <field name="department" label="Department" fieldType="many2one" readonly="true"/>
+      <field name="start_date" label="Start date" fieldType="date" readonly="true"/>
+      <field name="salary" label="Salary" readonly="true"/>
+      <field name="currency" label="Currency" readonly="true"/>
+      <field name="valid_until" label="Valid until" fieldType="date" readonly="true"/>
+      <field name="responded_on" label="Answered on" fieldType="date" readonly="true"/>
+      <field name="terms" label="Terms" fieldType="textarea" colspan="2" readonly="true"/>
+    </group>
+  </view>
+</page>

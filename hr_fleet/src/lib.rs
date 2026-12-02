@@ -122,6 +122,25 @@ fn give_back(input: Id) -> Result<Record> {
     db::update("flt_assignment", &input.id, &json!({ "state": "ended", "to_date": today()? }))?.ok_or_else(|| Error::msg("the assignment is gone"))
 }
 
+/// hr ended someone's employment: the vehicles assigned to them are handed back on their last day. Only
+/// active assignments are touched, so a repeated delivery changes nothing.
+fn on_left(received: aether_sdk::events::Received) -> Result<Value> {
+    if !matches!(received.payload["to"].as_str(), Some("resigned" | "terminated" | "retired" | "deceased")) {
+        return Ok(json!({ "returned": 0 }));
+    }
+    let Some(person) = received.payload["employee"].as_str() else { return Ok(json!({ "returned": 0 })) };
+    let last = match received.payload["date"].as_str() {
+        Some(day) => day.to_string(),
+        None => today()?,
+    };
+    let mut n = 0;
+    for row in db::find::<Record>("flt_assignment").matching(Filter::eq("employee", person).and(Filter::eq("state", "active"))).limit(50).all()? {
+        db::update::<Record>("flt_assignment", text(&row, "id").unwrap_or_default(), &json!({ "state": "ended", "to_date": last }))?;
+        n += 1;
+    }
+    Ok(json!({ "returned": n }))
+}
+
 /// The newest odometer reading we hold for a vehicle (its own field, raised by every log and service).
 fn odometer_of(vehicle: &Record) -> i64 {
     vehicle.get("odometer").and_then(Value::as_i64).unwrap_or(0)
@@ -221,6 +240,11 @@ handler! {
 
     fn return_vehicle(input: Id) -> Record {
         give_back(input)
+    }
+
+    /// Listener for `hr.employee_status_changed`: a leaver's vehicles come back on their last day.
+    fn on_employee_status_changed(received: aether_sdk::events::Received) -> Value {
+        on_left(received)
     }
 
     /// The vehicles the caller holds now.

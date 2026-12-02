@@ -1,0 +1,6 @@
+<page route="/hr/travel/trips/{id}/submit" title="Send for approval" model="trv_trip" menu="false">
+  <view type="form" function="submit_trip" submit="Send for approval" success="Sent for approval" redirect="/hr/travel/trips/{id}">
+    <field name="lodging_reason" label="Why lodging is over the cap" fieldType="textarea"
+           help="Only needed when lodging costs more per night than the policy allows."/>
+  </view>
+</page>

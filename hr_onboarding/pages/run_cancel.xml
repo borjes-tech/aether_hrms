@@ -1,0 +1,5 @@
+<page route="/hr/onboarding/runs/{id}/cancel" title="Cancel checklist" model="ob_run" menu="false" roles="ob_officer,ob_manager">
+  <view type="form" function="cancel_run" submit="Cancel checklist" success="Checklist cancelled" redirect="/hr/onboarding/runs">
+    <field name="reason" label="Why?" fieldType="textarea" required="true"/>
+  </view>
+</page>

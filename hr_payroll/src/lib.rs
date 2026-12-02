@@ -7,6 +7,8 @@ mod email;
 mod explain;
 mod export;
 mod library;
+mod loans;
+mod pack_view;
 mod rules;
 mod review;
 mod run;

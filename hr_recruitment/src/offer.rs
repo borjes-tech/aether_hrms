@@ -13,6 +13,24 @@ use crate::opening::{free_seats, refresh_filled};
 use crate::rules::{check_seats, in_band};
 
 #[derive(Deserialize)]
+struct DraftForm {
+    /// The application.
+    id: String,
+    start_date: String,
+    salary: Decimal,
+    #[serde(default)]
+    currency: Option<String>,
+    #[serde(default)]
+    terms: Option<String>,
+    #[serde(default)]
+    template: Option<String>,
+    #[serde(default)]
+    valid_until: Option<String>,
+    #[serde(default)]
+    override_reason: Option<String>,
+}
+
+#[derive(Deserialize)]
 struct Draft {
     application: String,
     start_date: String,
@@ -252,6 +270,36 @@ handler! {
 
     fn record_offer_response(input: Response) -> Record {
         respond(input)
+    }
+
+    /// The candidate said yes (a button on the offer's page).
+    fn accept_offer(input: Id) -> Record {
+        respond(Response { id: input.id, accepted: true })
+    }
+
+    /// The candidate said no (a button on the offer's page).
+    fn decline_offer(input: Id) -> Record {
+        respond(Response { id: input.id, accepted: false })
+    }
+
+    /// The "Make offer" form on an application's page.
+    fn make_offer(input: DraftForm) -> Record {
+        draft(Draft {
+            application: input.id,
+            start_date: input.start_date,
+            salary: input.salary,
+            currency: input.currency,
+            terms: input.terms,
+            template: input.template,
+            valid_until: input.valid_until,
+            override_reason: input.override_reason,
+        })
+    }
+
+    /// Every offer, latest start first, for recruiters.
+    fn list_offers(_: Empty) -> Vec<Record> {
+        require_recruiter()?;
+        db::find("rec_offer").order_by("-start_date").limit(500).all()
     }
 
     fn withdraw_offer(input: Id) -> Record {

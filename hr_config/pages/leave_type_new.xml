@@ -3,7 +3,6 @@
         redirect="/hr/config/leave-types/{id}">
     <group title="Overview" cols="2">
       <field name="name" label="Name" required="true"/>
-      <field name="code" label="Code"/>
       <field name="validation" label="Who must approve" fieldType="selection"
                options="none, manager, hr, both"/>
       <field name="annual_days" label="Annual days" fieldType="float"/>

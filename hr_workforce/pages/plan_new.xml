@@ -1,0 +1,16 @@
+<page route="/hr/workforce/plans/new" title="New staffing plan" model="wf_plan" menu="false">
+  <view type="form" function="create_plan_form" submit="Create plan" success="Plan created" redirect="/hr/workforce/plans">
+    <group title="Plan" cols="2">
+      <field name="name" label="Name" required="true"/>
+      <field name="currency" label="Currency" help="Currency code for costs, e.g. USD."/>
+      <field name="period_from" label="From" fieldType="date" required="true"/>
+      <field name="period_to" label="To" fieldType="date" required="true"/>
+      <field name="notes" label="Notes" fieldType="textarea" colspan="2"/>
+    </group>
+    <group title="First line (add more on the plan's page)" cols="3">
+      <field name="position" label="Position" fieldType="many2one" source="hr.list_positions" optionLabel="name" required="true"/>
+      <field name="planned_hires" label="Hires" fieldType="integer" required="true"/>
+      <field name="cost_per_hire" label="Cost per hire" fieldType="float"/>
+    </group>
+  </view>
+</page>

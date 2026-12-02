@@ -11,17 +11,60 @@ mod landing;
 mod team;
 
 /// (kind label, plugin, function, page where it is decided)
+/// The order matters: an inbox row's key is `<index here>:<record id>`, and `DECIDE` follows the same order.
 const SOURCES: &[(&str, &str, &str, &str)] = &[
-    ("Leave", "hr_leave", "leave_waiting_for_me", "/hr/leave"),
+    ("Leave", "hr_leave", "leave_waiting_for_me", "/hr/leave/approvals"),
     ("Loan", "hr_loan", "loans_waiting_for_me", "/hr/loans/approvals"),
-    ("Expense report", "hr_expense", "reports_waiting_for_me", "/hr/expenses"),
-    ("Trip", "hr_travel", "trips_waiting_for_me", "/hr/travel"),
+    ("Expense report", "hr_expense", "reports_waiting_for_me", "/hr/expenses/approvals"),
+    ("Trip", "hr_travel", "trips_waiting_for_me", "/hr/travel/approvals"),
     ("Benefit claim", "hr_benefits", "benefit_claims_waiting_for_me", "/hr/benefits/approvals"),
     ("Attendance correction", "hr_attendance", "corrections_waiting_for_me", "/hr/attendance/approvals/corrections"),
     ("Shift request", "hr_attendance", "shift_requests_waiting_for_me", "/hr/attendance/approvals/shifts"),
     ("Attendance request", "hr_attendance", "attendance_requests_waiting_for_me", "/hr/attendance/approvals/requests"),
     ("Timesheet", "hr_timesheet", "timesheets_waiting_for_me", "/hr/timesheets/approvals"),
 ];
+
+/// (approve, reject) function of the owning plugin, in `SOURCES` order. Approve gets `{ id }`; reject gets
+/// `{ id, note, approve: false }`, which suits both reject-style and decide-style functions.
+const DECIDE: &[(&str, &str)] = &[
+    ("approve_leave", "reject_leave"),
+    ("approve_loan", "decide_loan"),
+    ("approve_report", "reject_report"),
+    ("approve_trip", "reject_trip"),
+    ("approve_benefit_claim", "reject_benefit_claim"),
+    ("approve_correction", "reject_correction"),
+    ("approve_shift_request", "reject_shift_request"),
+    ("approve_attendance_request", "reject_attendance_request"),
+    ("approve_hours", "reject_hours"),
+];
+
+/// Split an inbox key back into its source and the record's own id.
+fn parse_key(key: &str) -> Option<(usize, &str)> {
+    let (index, id) = key.split_once(':')?;
+    let index: usize = index.parse().ok()?;
+    (index < SOURCES.len() && !id.is_empty()).then_some((index, id))
+}
+
+#[derive(Deserialize)]
+struct Key {
+    id: String,
+}
+
+#[derive(Deserialize)]
+struct RejectItem {
+    id: String,
+    note: String,
+}
+
+fn decide(key: &str, approve: bool, note: Option<String>) -> Result<Value> {
+    let (index, id) = parse_key(key).ok_or_else(|| Error::msg("this item is no longer in the inbox; reload the page"))?;
+    let (plugin, (yes, no)) = (SOURCES[index].1, DECIDE[index]);
+    if approve {
+        return plugins::call(plugin, yes, &json!({ "id": id }));
+    }
+    let note = note.filter(|n| !n.trim().is_empty()).ok_or_else(|| Error::msg("say why the request is rejected"))?;
+    plugins::call(plugin, no, &json!({ "id": id, "note": note, "approve": false }))
+}
 
 fn first_text(row: &Record, keys: &[&str]) -> String {
     keys.iter().find_map(|k| text(row, k)).unwrap_or_default().to_string()
@@ -30,13 +73,18 @@ fn first_text(row: &Record, keys: &[&str]) -> String {
 fn inbox() -> Result<Value> {
     let mut rows = Vec::new();
     let mut unavailable = Vec::new();
-    for (kind, plugin, function, page) in SOURCES {
+    for (index, (kind, plugin, function, page)) in SOURCES.iter().enumerate() {
+        if !plugins::available(plugin)? {
+            continue;
+        }
         match plugins::call::<Vec<Record>>(plugin, function, &json!({})) {
             Ok(list) => {
                 for item in list {
+                    let reference = first_text(&item, &["reference", "number", "name", "code"]);
                     rows.push(json!({
-                        "id": item.get("id"), "kind": kind, "plugin": plugin, "route": page,
-                        "reference": first_text(&item, &["reference", "number", "name", "code"]),
+                        "id": format!("{index}:{}", text(&item, "id").unwrap_or_default()), "record": item.get("id"),
+                        "kind": kind, "plugin": plugin, "route": page, "label": format!("{kind} · {reference}"),
+                        "reference": reference,
                         "employee": item.get("employee"),
                         "when": first_text(&item, &["start_date", "work_date", "date", "incurred_on", "created_at", "submitted_on"]),
                         "detail": first_text(&item, &["description", "purpose", "reason", "note", "subject"]),
@@ -51,6 +99,9 @@ fn inbox() -> Result<Value> {
 
 /// Ask one plugin; a failure becomes `null` so one missing plugin never blanks the page.
 fn ask(plugin: &str, function: &str, payload: &Value) -> Value {
+    if !plugins::available(plugin).unwrap_or(false) {
+        return Value::Null;
+    }
     plugins::call::<Value>(plugin, function, payload).unwrap_or(Value::Null)
 }
 
@@ -108,6 +159,16 @@ handler! {
         Ok(all["rows"].as_array().cloned().unwrap_or_default())
     }
 
+    /// Approve one inbox item through the plugin that owns it (its own checks still apply).
+    fn approve_inbox_item(input: Key) -> Value {
+        decide(&input.id, true, None)
+    }
+
+    /// Reject one inbox item, with the reason the employee sees.
+    fn reject_inbox_item(input: RejectItem) -> Value {
+        decide(&input.id, false, Some(input.note))
+    }
+
     /// How many items wait, by kind, and which plugins could not be asked.
     fn approvals_count(_: Empty) -> Value {
         let all = inbox()?;
@@ -119,5 +180,21 @@ handler! {
             by_kind.insert(kind, json!(n));
         }
         Ok(json!({ "total": rows.len(), "by_kind": by_kind, "unavailable": all["unavailable"] }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inbox_keys_round_trip_and_reject_junk() {
+        assert_eq!(DECIDE.len(), SOURCES.len());
+        assert_eq!(parse_key("0:abc"), Some((0, "abc")));
+        assert_eq!(parse_key("3:a:b"), Some((3, "a:b")));
+        assert_eq!(parse_key("99:abc"), None);
+        assert_eq!(parse_key("x:abc"), None);
+        assert_eq!(parse_key("1:"), None);
+        assert_eq!(parse_key("abc"), None);
     }
 }

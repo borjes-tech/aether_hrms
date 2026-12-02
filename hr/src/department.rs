@@ -33,6 +33,9 @@ fn new_department(input: Record) -> Result<Record> {
     if text(&input, "name").is_none() {
         return Err(Error::msg("a department needs a name"));
     }
+    let mut input = input;
+    let code = crate::common::new_code("department", text(&input, "code"), text(&input, "name").unwrap_or_default())?;
+    input["code"] = json!(code);
     let data = pick(&input, EDITABLE);
     check_references(&data, None)?;
     explain(db::create("department", &data), "could not create the department")
@@ -41,6 +44,19 @@ fn new_department(input: Record) -> Result<Record> {
 /// Used by Desk demo generation (`demo` module).
 pub(crate) fn create_for_demo(input: Record) -> Result<Record> {
     new_department(input)
+}
+
+/// A person works in a department of their own company: when both name a company, it is the same one.
+pub(crate) fn check_same_company(company: Option<&str>, department: Option<&str>) -> Result<()> {
+    let (Some(company), Some(department)) = (company.filter(|c| !c.is_empty()), department.filter(|d| !d.is_empty())) else {
+        return Ok(());
+    };
+    let department = require("department", department, "department")?;
+    let key = |id: &str| id.rsplit(':').next().unwrap_or(id).to_string();
+    match text(&department, "company").filter(|c| !c.is_empty()) {
+        Some(theirs) if key(theirs) != key(company) => Err(Error::msg("this department belongs to a different company: choose one of the person's own company")),
+        _ => Ok(()),
+    }
 }
 
 /// The manager must be an employee who works here, and the parent must exist and be active.
@@ -75,11 +91,12 @@ fn check_references(data: &Record, current: Option<&str>) -> Result<()> {
 
 fn change_department(input: Change) -> Result<Record> {
     let existing = require("department", &input.id, "department")?;
-    let data = pick(&input.fields, EDITABLE);
+    let mut data = pick(&input.fields, EDITABLE);
     if data.as_object().is_some_and(|fields| fields.is_empty()) {
         return Err(Error::msg("there is nothing to change"));
     }
     check_references(&data, Some(id_of(&existing)?))?;
+    crate::common::follow_name("department", &input.id, &mut data)?;
     explain(
         db::update::<Record>("department", &input.id, &data),
         "could not change the department",

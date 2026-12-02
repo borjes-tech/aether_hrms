@@ -1,0 +1,15 @@
+<page route="/hr/onboarding/runs" title="Checklists" model="ob_run" icon="list-checks" sort="20" roles="ob_officer,ob_manager">
+  <view type="list" model="ob_run" source="list_runs" open="/hr/onboarding/runs/{id}" create="/hr/onboarding/start" create_label="Start onboarding">
+    <filter field="kind" label="Kind" options="Onboarding=onboard,Offboarding=offboard"/>
+    <filter field="status" label="Status" options="Pending=pending,In progress=in_process,Done=done,Cancelled=cancelled"/>
+    <columns>
+      <column field="number" label="Number"/>
+      <column field="kind" label="Kind" fieldType="badge"/>
+      <column field="employee" label="Person"/>
+      <column field="anchor_date" label="Start / last day" fieldType="date"/>
+      <column field="owner" label="Owner"/>
+      <column field="status" label="Status" fieldType="badge"/>
+    </columns>
+    <empty title="No checklists" description="New hires get an onboarding checklist by themselves when a template fits; use Start onboarding for anyone else."/>
+  </view>
+</page>

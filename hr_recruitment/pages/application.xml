@@ -1,0 +1,31 @@
+<page route="/hr/recruitment/applications/{id}" title="Application" model="rec_application" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" source="get_application">
+    <header>
+      <button label="Schedule interview" href="/hr/recruitment/applications/{id}/interview"/>
+      <button label="Make offer" href="/hr/recruitment/applications/{id}/offer"/>
+      <button label="Reject" href="/hr/recruitment/applications/{id}/reject"/>
+      <button label="Withdrawn by candidate" function="withdraw_application" confirm="Mark this application withdrawn?"/>
+      <button label="Reopen" function="reopen_application"/>
+    </header>
+    <statusbar field="stage" source="list_stages" optionLabel="name" function="move_application"/>
+    <group title="Application" cols="2">
+      <field name="candidate" label="Candidate" fieldType="many2one" readonly="true"/>
+      <field name="opening" label="Opening" fieldType="many2one" readonly="true"/>
+      <field name="status" label="Status" readonly="true"/>
+      <field name="source" label="Source" readonly="true"/>
+      <field name="expected_salary" label="Expected salary" readonly="true"/>
+      <field name="hired_on" label="Hired on" fieldType="date" readonly="true"/>
+      <field name="notes" label="Notes" fieldType="textarea" colspan="2" readonly="true"/>
+    </group>
+  </view>
+  <view type="list" model="rec_interview" source="application_interviews" open="/hr/recruitment/interviews/{id}">
+    <columns>
+      <column field="round" label="Round"/>
+      <column field="starts_at" label="When" fieldType="datetime"/>
+      <column field="status" label="Status" fieldType="badge"/>
+      <column field="outcome" label="Outcome" fieldType="badge"/>
+      <column field="mean_score" label="Score"/>
+    </columns>
+    <empty title="No interviews" description="Use Schedule interview."/>
+  </view>
+</page>

@@ -169,11 +169,36 @@ fn end(input: EndIn) -> Result<Record> {
     if day < date_of(&row, "start_date")? {
         return Err(Error::msg("the enrolment cannot end before it starts"));
     }
-    let members: Vec<Record> = db::find("ins_member").filter("enrolment", input.id.as_str()).limit(100).all()?;
+    close(&input.id, day)
+}
+
+/// End an enrolment and the cover of everyone on it, on `day`.
+fn close(id: &str, day: aether_sdk::dates::NaiveDate) -> Result<Record> {
+    let members: Vec<Record> = db::find("ins_member").filter("enrolment", id).limit(100).all()?;
     for m in members {
         db::update::<Record>("ins_member", text(&m, "id").unwrap_or_default(), &json!({ "coverage_end": format_date(day), "is_active": false }))?;
     }
-    db::update("ins_enrolment", &input.id, &json!({ "state": "ended", "end_date": format_date(day) }))?.ok_or_else(|| Error::msg("the enrolment is gone"))
+    db::update("ins_enrolment", id, &json!({ "state": "ended", "end_date": format_date(day) }))?.ok_or_else(|| Error::msg("the enrolment is gone"))
+}
+
+/// hr ended someone's employment: their cover ends on their last day (or today, if it was earlier than the
+/// enrolment's start). Delivered at least once: only enrolments still active are touched.
+fn on_left(received: aether_sdk::events::Received) -> Result<Value> {
+    if !matches!(received.payload["to"].as_str(), Some("resigned" | "terminated" | "retired" | "deceased")) {
+        return Ok(json!({ "ended": 0 }));
+    }
+    let Some(person) = received.payload["employee"].as_str() else { return Ok(json!({ "ended": 0 })) };
+    let last = match received.payload["date"].as_str() {
+        Some(day) => parse_date(day)?,
+        None => today_date()?,
+    };
+    let mut n = 0;
+    for row in db::find::<Record>("ins_enrolment").filter("employee", person).filter("state", "active").limit(100).all()? {
+        let day = last.max(date_of(&row, "start_date")?);
+        close(text(&row, "id").unwrap_or_default(), day)?;
+        n += 1;
+    }
+    Ok(json!({ "ended": n }))
 }
 
 handler! {
@@ -187,6 +212,11 @@ handler! {
 
     fn end_insurance_enrolment(input: EndIn) -> Record {
         end(input)
+    }
+
+    /// Listener for `hr.employee_status_changed`: a leaver's cover ends on their last day.
+    fn on_employee_status_changed(received: aether_sdk::events::Received) -> Value {
+        on_left(received)
     }
 
     fn my_insurance_enrolments(_: Empty) -> Vec<Record> {

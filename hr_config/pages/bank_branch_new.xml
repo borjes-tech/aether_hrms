@@ -3,7 +3,6 @@
     <group title="Branch" cols="2">
       <field name="bank" label="Bank" required="true" fieldType="many2one" source="list_all_banks" optionLabel="name" entity="banks"/>
       <field name="name" label="Name" required="true"/>
-      <field name="code" label="Code"/>
       <field name="is_active" label="Active" fieldType="boolean"/>
     </group>
   </view>

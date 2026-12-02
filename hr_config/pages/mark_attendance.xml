@@ -1,4 +1,4 @@
-<page route="/hr/config/attendance/mark" title="Mark attendance for a department" menu_group="Attendance" icon="check-square" sort="45" roles="hr_attendance.att_admin">
+<page menu_when="has_hr_attendance" route="/hr/config/attendance/mark" title="Mark attendance for a department" menu_group="Attendance" icon="check-square" sort="45" roles="hr_attendance.att_admin">
   <view type="form" function="mark_attendance_bulk" submit="Mark" success="Done: see the result for days that could not be marked">
     <group title="Day" cols="2">
       <field name="department" label="Department" fieldType="many2one" source="list_departments" entity="departments" required="true"/>

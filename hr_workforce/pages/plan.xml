@@ -1,0 +1,29 @@
+<page route="/hr/workforce/plans/{id}" title="Staffing plan" model="wf_plan" menu="false">
+  <view type="form" source="plan_record">
+    <header>
+      <button label="Add line" href="/hr/workforce/plans/{id}/line"/>
+      <button label="Approve" function="approve_staffing_plan" confirm="Approve this plan?"/>
+      <button label="Close" function="close_staffing_plan" confirm="Close this plan? Its unused hires lapse."/>
+    </header>
+    <statusbar field="state" options="draft, approved, closed"/>
+    <group title="Plan" cols="2">
+      <field name="name" label="Name" readonly="true"/>
+      <field name="total_budget" label="Budget" readonly="true"/>
+      <field name="period_from" label="From" fieldType="date" readonly="true"/>
+      <field name="period_to" label="To" fieldType="date" readonly="true"/>
+      <field name="notes" label="Notes" fieldType="textarea" colspan="2" readonly="true"/>
+    </group>
+  </view>
+  <view type="list" model="wf_plan_line" source="plan_lines">
+    <columns>
+      <column field="position" label="Position"/>
+      <column field="planned_hires" label="Hires"/>
+      <column field="cost_per_hire" label="Cost per hire"/>
+      <column field="notes" label="Notes"/>
+    </columns>
+    <actions>
+      <action name="remove" label="Remove" function="remove_plan_line" confirm="Remove this line?" danger="true"/>
+    </actions>
+    <empty title="No lines" description="Use Add line."/>
+  </view>
+</page>

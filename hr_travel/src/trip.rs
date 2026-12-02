@@ -83,6 +83,31 @@ struct NewCost {
 }
 
 #[derive(Deserialize)]
+struct LegForm {
+    /// The trip.
+    id: String,
+    mode: String,
+    from_place: String,
+    to_place: String,
+    depart_on: String,
+    arrive_on: String,
+    #[serde(default)]
+    cost: Option<Decimal>,
+    #[serde(default)]
+    booking_ref: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct CostForm {
+    /// The trip.
+    id: String,
+    kind: String,
+    #[serde(default)]
+    description: Option<String>,
+    amount: Decimal,
+}
+
+#[derive(Deserialize)]
 struct Id {
     id: String,
 }
@@ -100,6 +125,12 @@ struct Decide {
     approve: bool,
     #[serde(default)]
     note: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Reject {
+    id: String,
+    note: String,
 }
 
 #[derive(Deserialize)]
@@ -583,6 +614,16 @@ handler! {
         decide(input)
     }
 
+    /// One-click approve for a page action (a list button sends only the id).
+    fn approve_trip(input: Id) -> Record {
+        decide(Decide { id: input.id, approve: true, note: None })
+    }
+
+    /// Reject with the reason the traveller sees, from the reject form.
+    fn reject_trip(input: Reject) -> Record {
+        decide(Decide { id: input.id, approve: false, note: Some(input.note) })
+    }
+
     fn cancel_trip(input: Cancel) -> Record {
         cancel(input)
     }
@@ -603,6 +644,39 @@ handler! {
 
     fn get_trip(input: Id) -> Value {
         get(input)
+    }
+
+    /// The trip alone, for its page's form.
+    fn trip_record(input: Id) -> Record {
+        trip_of(&input.id)
+    }
+
+    /// A trip's legs and costs, for the lists on its page.
+    fn trip_legs(input: Id) -> Vec<Record> {
+        legs_of(&input.id)
+    }
+
+    fn trip_costs(input: Id) -> Vec<Record> {
+        costs_of(&input.id)
+    }
+
+    /// The "Add leg" form on a trip's page (the trip is the page's `id`).
+    fn add_leg_to_trip(input: LegForm) -> Record {
+        add_leg(NewLeg {
+            trip: input.id,
+            mode: input.mode,
+            from_place: input.from_place,
+            to_place: input.to_place,
+            depart_on: input.depart_on,
+            arrive_on: input.arrive_on,
+            cost: input.cost,
+            booking_ref: input.booking_ref,
+        })
+    }
+
+    /// The "Add cost" form on a trip's page.
+    fn add_cost_to_trip(input: CostForm) -> Record {
+        add_cost(NewCost { trip: input.id, kind: input.kind, description: input.description, amount: input.amount })
     }
 
     fn my_trips(_: Empty) -> Vec<Record> {

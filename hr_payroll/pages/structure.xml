@@ -1,0 +1,22 @@
+<page route="/hr/config/payroll/structures/{id}" title="Salary structure" model="pay_structure" menu="false" icon="layers" roles="hr_payroll.payroll_admin,hr_payroll.payroll_clerk">
+  <view type="form" source="get_structure_detail">
+    <header>
+      <button label="New version" href="/hr/config/payroll/structures/{id}/new-version" showWhen="can_edit=true"/>
+      <button label="Retire" function="retire_structure" confirm="Retire this structure? It can no longer be assigned; people already on it keep it." danger="true" showWhen="can_edit=true"/>
+    </header>
+    <group title="Structure" cols="2">
+      <field name="code" label="Code" readonly="true"/>
+      <field name="version" label="Version" readonly="true"/>
+      <field name="name" label="Name" readonly="true"/>
+      <field name="currency" label="Currency" readonly="true"/>
+      <field name="is_active" label="Active" fieldType="bool" readonly="true"/>
+      <field name="assigned" label="People assigned" readonly="true"/>
+    </group>
+    <group title="What it holds" cols="1">
+      <field name="inputs" label="Inputs" readonly="true"/>
+      <field name="components" label="Components" readonly="true"/>
+      <field name="pack_list" label="Rule packs" readonly="true"/>
+      <field name="hash" label="Hash" readonly="true"/>
+    </group>
+  </view>
+</page>

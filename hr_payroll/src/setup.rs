@@ -97,6 +97,16 @@ struct Code {
 }
 
 #[derive(Deserialize)]
+struct NewVersion {
+    /// The structure this version is made from.
+    id: String,
+    version: String,
+    name: String,
+    /// The definition as JSON text, as a form sends it.
+    definition: String,
+}
+
+#[derive(Deserialize)]
 struct Id {
     id: String,
 }
@@ -387,6 +397,27 @@ handler! {
         }
     }
 
+    /// A structure's values for its "new version" form: its code and name, the next version number, its definition as text.
+    fn get_structure_for_version(input: Id) -> Record {
+        require_admin()?;
+        let row = require("pay_structure", &input.id, "structure")?;
+        let next = text(&row, "version").and_then(|v| v.parse::<u64>().ok()).map(|n| (n + 1).to_string()).unwrap_or_default();
+        Ok(json!({
+            "id": input.id, "code": row["code"], "name": row["name"], "version": next,
+            "definition": serde_json::to_string_pretty(&row["definition"]).map_err(|e| Error::msg(e.to_string()))?,
+        }))
+    }
+
+    /// A new version of a structure: same code, the definition as edited. Its rule packs are carried over as they were.
+    fn create_structure_version(input: NewVersion) -> Record {
+        require_admin()?;
+        let source = require("pay_structure", &input.id, "structure")?;
+        let definition = serde_json::from_str(&input.definition).map_err(|e| Error::msg(format!("the definition is not valid JSON: {e}")))?;
+        let made = new_structure(NewStructure { code: text(&source, "code").unwrap_or_default().to_string(), version: input.version, name: input.name, definition, packs: Vec::new() })?;
+        db::update::<Value>("pay_structure", id_of(&made)?, &json!({ "packs": source["packs"] }))?;
+        Ok(made)
+    }
+
     /// Save a salary structure. A structure is never changed: a new version is a new one.
     fn create_structure(input: NewStructure) -> Record {
         new_structure(input)
@@ -432,7 +463,19 @@ handler! {
 
     fn list_structures(_: Empty) -> Vec<Record> {
         require_payroll_staff()?;
-        db::find("pay_structure").order_by("code").limit(200).all()
+        db::find("pay_structure").omit(&["definition"]).order_by("code").limit(200).all()
+    }
+
+    /// One structure for its page: no definition, but what it declares, whom it is on and which packs it uses.
+    fn get_structure_detail(input: Id) -> Record {
+        require_payroll_staff()?;
+        let mut row = db::get_omitting::<Record>("pay_structure", &input.id, &["definition"])?.ok_or_else(|| Error::msg("there is no such structure"))?;
+        row["can_edit"] = json!(require_admin().is_ok() && row["is_active"] != json!(false));
+        row["assigned"] = json!(db::count("pay_assignment", aether_sdk::db::Filter::eq("structure", input.id.as_str()))?);
+        row["inputs"] = json!(crate::calc::input_names(&row).collect::<Vec<_>>().join(", "));
+        row["components"] = json!(crate::calc::component_kinds(&row).iter().map(|(id, kind)| format!("{id} ({kind})")).collect::<Vec<_>>().join(", "));
+        row["pack_list"] = json!(row["packs"].as_array().into_iter().flatten().map(|p| format!("{} {}", p["pack"].as_str().unwrap_or_default(), if p["verified"] == json!(true) { "(verified)" } else { "(not verified)" })).collect::<Vec<_>>().join(", "));
+        Ok(row)
     }
 
     fn get_structure(input: Code) -> Record {

@@ -1,4 +1,4 @@
-<page route="/hr/config/letters/templates" title="Issue letter template" roles="hr_career.career_admin" icon="file-text" menu_group="Templates" menu_group_icon="file-text" sort="10">
+<page menu_when="has_hr_career" route="/hr/config/letters/templates" title="Issue letter template" roles="hr_career.career_admin" icon="file-text" menu_group="Templates" menu_group_icon="file-text" sort="10">
   <view type="list" source="list_letter_templates" open="/hr/config/letters/templates/{id}"
         create="/hr/config/letters/templates/new" create_label="New">
     <columns>

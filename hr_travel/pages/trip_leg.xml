@@ -1,0 +1,13 @@
+<page route="/hr/travel/trips/{id}/leg" title="Add leg" model="trv_leg" menu="false">
+  <view type="form" function="add_leg_to_trip" submit="Add leg" success="Leg added" redirect="/hr/travel/trips/{id}">
+    <group title="Leg" cols="2">
+      <field name="mode" label="By" fieldType="selection" options="Flight=flight, Train=train, Bus=bus, Car=car, Ferry=ferry, Other=other" required="true"/>
+      <field name="booking_ref" label="Booking reference"/>
+      <field name="from_place" label="From" required="true"/>
+      <field name="to_place" label="To" required="true"/>
+      <field name="depart_on" label="Leaves" fieldType="date" required="true"/>
+      <field name="arrive_on" label="Arrives" fieldType="date" required="true"/>
+      <field name="cost" label="Cost" fieldType="float"/>
+    </group>
+  </view>
+</page>

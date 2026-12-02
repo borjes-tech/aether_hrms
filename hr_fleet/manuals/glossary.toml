@@ -1,0 +1,14 @@
+[[term]]
+id = "vehicle_assignment"
+term = "Assignment"
+definition = "Who holds a vehicle from a date. A new assignment ends the previous one."
+pages = ["/hr/fleet", "/hr/fleet/{id}", "/hr/fleet/mine"]
+manual = "index"
+
+[[term]]
+id = "odometer"
+term = "Odometer"
+aliases = ["Mileage"]
+definition = "The distance reading of a vehicle. Each new reading must be at least the previous one."
+pages = ["/hr/fleet/log", "/hr/fleet/services/new"]
+manual = "index"

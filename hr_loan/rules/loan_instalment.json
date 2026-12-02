@@ -34,6 +34,16 @@
         "create",
         "write"
       ]
+    },
+    {
+      "name": "payroll",
+      "operations": [
+        "read",
+        "write"
+      ],
+      "roles": [
+        "via:hr_payroll"
+      ]
     }
   ]
 }

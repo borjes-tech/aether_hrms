@@ -1,0 +1,15 @@
+[[term]]
+id = "enrollment"
+term = "Enrollment"
+aliases = ["Pre-hire", "New hire form"]
+definition = "A new hire's details, filled in by them from a private link and approved by HR before the employee is created."
+pages = ["/hr/enrollments", "/hr/enrollments/{id}"]
+manual = "index"
+
+[[term]]
+id = "invitation_link"
+term = "Invitation link"
+definition = "The private link a new hire uses to fill in their [enrollment](#enrollment). A new one ends the earlier one."
+pages = ["/hr/enrollments/{id}"]
+see = ["enrollment"]
+manual = "index"

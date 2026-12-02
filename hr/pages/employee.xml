@@ -1,49 +1,95 @@
 <page route="/hr/employees/{id}" title="Employee" model="employee" roles="hr_user,hr_manager">
   <view type="form" source="get_employee" function="update_employee" submit="Save" success="Saved">
     <statusbar field="status" options="probation, active, on_leave, suspended, resigned, terminated, retired" function="change_employee_status"/>
-    <group title="Photo" cols="1">
-      <field name="image" label="Employee photo" fieldType="image"/>
-    </group>
-    <group title="Overview" cols="2">
-      <field name="display_name" label="Name"/>
-      <field name="employee_no" label="Employee no."/>
-      <field name="gender" label="Gender" fieldType="selection"
-               options="male, female, other, prefer_not_to_say"/>
-      <field name="employment_type" label="Employment type" fieldType="selection"
-               options="permanent, contract, temporary, intern, casual"/>
-    </group>
-    <group title="Organization" cols="2">
-      <field name="department" label="Department" fieldType="many2one" source="list_departments"
-               entity="departments"/>
-      <field name="job" label="Job" fieldType="many2one" source="list_jobs" entity="jobs"/>
-      <field name="position" label="Position" fieldType="many2one" source="list_positions"
-               entity="positions"/>
-      <field name="manager" label="Reports to" fieldType="many2one" source="list_possible_managers"
-               optionLabel="display_name" entity="employees"
-               help="Only the holder of the position this one reports to, and people of higher rank, are offered."/>
-      <field name="rank_override_reason" label="Rank rule set aside because"
-             help="HR managers only: needed to pick a manager who does not rank above this person."/>
-      <field name="work_location" label="Work location" fieldType="many2one"
-               source="list_work_locations" optionLabel="name" entity="work_locations"/>
-      <field name="cost_center" label="Cost centre" fieldType="many2one"
-               source="list_cost_centers" optionLabel="name" entity="cost_centers"/>
-    </group>
-    <group title="Pay" cols="2">
-      <field name="wage" label="Base wage" fieldType="float" readonlyWhen="pay_mode=position,wage_source=position"
-             help="Visible to HR managers. When the wage comes from the position it follows the position and is changed there."/>
-      <field name="currency" label="Currency" fieldType="many2one" source="currency.list_currencies"
-             optionLabel="display_name" entity="currencies" readonlyWhen="pay_mode=position,wage_source=position"/>
-      <field name="pay_frequency" label="Pay frequency" fieldType="selection"
-             options="monthly, biweekly, weekly, hourly, annual"/>
-      <field name="wage_source" label="Wage comes from" fieldType="selection" options="position, manual"
-             readonlyWhen="pay_mode!=hybrid"
-             help="Position: follows the position's base wage. Manual: set for this person. Only changeable when the organization's pay mode is hybrid (Settings)."/>
-    </group>
-    <group title="Contact" cols="2">
-      <field name="work_email" label="Work email"/>
-      <field name="work_phone" label="Work phone" fieldType="phone"
-               countryField="work_phone_country"/>
-    </group>
-    <notebook/>
+
+    <!-- At a glance; everything shown here is edited in the tabs below. -->
+    <profile source="employee_profile"/>
+
+    <notebook>
+      <page title="Profile">
+        <group title="Photo" cols="1">
+          <field name="image" label="Employee photo" fieldType="image"/>
+        </group>
+        <group title="Identity" cols="2">
+          <field name="display_name" label="Name" required="true"
+                 help="Changes the name on the person's directory entry too."/>
+          <field name="employee_no" label="Employee no." required="true" help="Must be unique."/>
+          <field name="legal_name" label="Full legal name" help="Exactly as on the passport or ID card."/>
+          <field name="gender" label="Gender" fieldType="selection"
+                 options="male, female, other, prefer_not_to_say"/>
+        </group>
+        <group title="Work contact" cols="2">
+          <field name="work_email" label="Work email"/>
+          <field name="work_phone" label="Work phone" fieldType="phone" countryField="work_phone_country"/>
+        </group>
+      </page>
+
+      <page title="Employment">
+        <group title="Placement" cols="2">
+          <field name="department" label="Department" fieldType="many2one" source="list_departments"
+                 entity="departments"/>
+          <field name="job" label="Job" fieldType="many2one" source="list_jobs" entity="jobs"/>
+          <field name="position" label="Position" fieldType="many2one" source="list_positions"
+                 entity="positions"/>
+          <field name="manager" label="Reports to" fieldType="many2one" source="list_possible_managers"
+                 optionLabel="display_name" entity="employees"
+                 help="Only the holder of the position this one reports to, and people of higher rank, are offered."/>
+          <field name="rank_override_reason" label="Rank rule set aside because"
+                 help="HR managers only: needed to pick a manager who does not rank above this person."/>
+          <field name="employment_type" label="Employment type" fieldType="selection"
+                 options="permanent, contract, temporary, intern, casual"/>
+          <field name="work_location" label="Work location" fieldType="many2one"
+                 source="list_work_locations" optionLabel="name" entity="work_locations"/>
+          <field name="cost_center" label="Cost centre" fieldType="many2one"
+                 source="list_cost_centers" optionLabel="name" entity="cost_centers"/>
+        </group>
+        <group title="Dates" cols="2">
+          <field name="hire_date" label="Date of joining" fieldType="date" readonly="true"/>
+          <field name="first_hire_date" label="First joined" fieldType="date" readonly="true"/>
+          <field name="probation_end" label="Probation ends" fieldType="date"/>
+          <field name="notice_days" label="Notice period (days)" fieldType="integer"/>
+          <field name="end_date" label="Employment ended" fieldType="date" readonly="true" showWhen="end_date!="/>
+        </group>
+        <group title="Pay" cols="2">
+          <field name="wage" label="Base wage" fieldType="float" readonlyWhen="pay_mode=position,wage_source=position"
+                 help="Visible to HR managers. When the wage comes from the position it follows the position and is changed there."/>
+          <field name="currency" label="Currency" fieldType="many2one" source="currency.list_currencies"
+                 optionLabel="display_name" entity="currencies" readonlyWhen="pay_mode=position,wage_source=position"/>
+          <field name="pay_frequency" label="Pay frequency" fieldType="selection"
+                 options="monthly, biweekly, weekly, hourly, annual"/>
+          <field name="wage_source" label="Wage comes from" fieldType="selection" options="position, manual"
+                 readonlyWhen="pay_mode!=hybrid"
+                 help="Position: follows the position's base wage. Manual: set for this person. Only changeable when the organization's pay mode is hybrid (Settings)."/>
+        </group>
+      </page>
+
+      <page title="Personal">
+        <group title="Private contact" cols="2">
+          <field name="private_email" label="Personal email"/>
+          <field name="private_phone" label="Personal phone" fieldType="phone"/>
+          <field name="private_address" label="Home address" fieldType="text" colspan="2"/>
+        </group>
+        <group title="Personal details" cols="2">
+          <field name="date_of_birth" label="Date of birth" fieldType="date"/>
+          <field name="place_of_birth" label="Place of birth"/>
+          <field name="nationality" label="Nationality" fieldType="many2one" source="country.list_countries"
+                 optionLabel="name" entity="countries"/>
+          <field name="marital_status" label="Marital status" fieldType="selection"
+                 options="single, married, partnered, divorced, widowed"/>
+        </group>
+        <group title="Education" cols="2">
+          <field name="education_level" label="Highest education" fieldType="selection"
+                 options="none, primary, secondary, vocational, diploma, bachelor, master, doctorate"/>
+          <field name="study_field" label="Field of study"/>
+        </group>
+        <group title="Passport and permits" cols="2">
+          <field name="passport_no" label="Passport no."/>
+          <field name="passport_expiry" label="Passport expires" fieldType="date"/>
+          <field name="visa_no" label="Visa no."/>
+          <field name="work_permit_expiry" label="Work permit expires" fieldType="date"/>
+        </group>
+      </page>
+      <!-- Other HR plugins (Documents, Leave, Attendance, …) add their tabs after these. -->
+    </notebook>
   </view>
 </page>

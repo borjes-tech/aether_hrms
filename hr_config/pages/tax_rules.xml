@@ -1,0 +1,17 @@
+<page menu_when="has_hr_payroll" route="/hr/config/payroll/tax-rules" title="Tax rules" menu_group="Payroll" icon="scale" sort="31" roles="hr_payroll.payroll_admin,hr_payroll.payroll_clerk,hr_payroll.payroll_approver,hr_payroll.payroll_finance">
+  <view type="list" source="list_tax_rules" open="/hr/config/payroll/tax-rules/{id}">
+    <search/>
+    <columns>
+      <column field="pack_id" label="Rule"/>
+      <column field="country" label="Country"/>
+      <column field="kind" label="Kind" fieldType="badge"/>
+      <column field="currency" label="Currency"/>
+      <column field="valid_from" label="From" fieldType="date"/>
+      <column field="valid_to" label="To" fieldType="date"/>
+      <column field="verified" label="Verified" fieldType="boolean"/>
+      <column field="is_active" label="Active" fieldType="boolean"/>
+      <column field="sources" label="Sources"/>
+    </columns>
+    <empty title="No tax rules" description="The rules shipped with payroll load when it is installed or upgraded."/>
+  </view>
+</page>

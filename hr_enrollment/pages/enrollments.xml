@@ -1,4 +1,4 @@
-<page route="/hr/enrollments" title="Employee Enrollment" model="enrollment" icon="user-check" sort="12" roles="hr_user,hr_manager">
+<page route="/hr/enrollments" title="Employee Enrollment" model="enrollment" icon="user-check" sort="12" roles="hr.hr_user,hr.hr_manager">
   <view type="list" model="enrollment" source="list_enrollments" open="/hr/enrollments/{id}"
         create="/hr/enrollments/new" create_label="New enrollment">
     <search fields="name,email"/>

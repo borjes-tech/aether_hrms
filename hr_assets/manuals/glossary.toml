@@ -1,0 +1,14 @@
+[[term]]
+id = "custody"
+term = "Custody"
+definition = "Who holds an asset. Each hand-over, return or repair is an entry in its history, never edited."
+pages = ["/hr/assets", "/hr/assets/{id}"]
+manual = "index"
+
+[[term]]
+id = "acknowledge"
+term = "Acknowledge"
+definition = "Confirm that you received an asset assigned to you."
+pages = ["/hr/assets/{id}"]
+see = ["custody"]
+manual = "index"

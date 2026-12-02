@@ -101,7 +101,7 @@ fn new_bank(input: Named) -> Result<Record> {
         "doc_bank_org",
         &json!({
             "name": name,
-            "code": input.code.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+            "code": crate::common::new_code("doc_bank_org", input.code.as_deref(), name)?,
             "swift": input.swift.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|s| s.to_uppercase()),
             "is_active": input.is_active,
         }),
@@ -156,7 +156,7 @@ fn new_branch(input: BranchIn) -> Result<Record> {
         &json!({
             "bank": id_of(&bank)?,
             "name": name,
-            "code": input.code.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+            "code": crate::common::new_code("doc_bank_branch", input.code.as_deref(), name)?,
             "is_active": input.is_active,
         }),
     )

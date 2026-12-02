@@ -1,0 +1,13 @@
+[[term]]
+id = "primary_contact"
+term = "Primary contact"
+definition = "The emergency contact called first. Each person has exactly one."
+pages = ["/hr/employees/{id}", "/hr/me"]
+manual = "index"
+
+[[term]]
+id = "salary_split"
+term = "Salary split"
+definition = "How net pay is shared between bank accounts, in percentages adding up to exactly 100."
+pages = ["/hr/employees/{id}", "/hr/me"]
+manual = "index"

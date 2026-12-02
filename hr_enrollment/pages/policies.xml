@@ -1,4 +1,4 @@
-<page route="/hr/enrollments/policies" title="Enrollment policies" menu="false" roles="hr_user,hr_manager">
+<page route="/hr/enrollments/policies" title="Enrollment policies" menu="false" roles="hr.hr_user,hr.hr_manager">
   <view type="list" source="list_enrollment_policies" open="/hr/enrollments/policies/{id}" create="/hr/enrollments/policies/new" create_label="New">
     <columns>
       <column field="title" label="Policy"/>

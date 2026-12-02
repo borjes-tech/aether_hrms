@@ -1,7 +1,6 @@
 <page route="/hr/insurance/plans/new" title="New plan" menu="false" model="ins_plan" roles="ins_admin">
   <view type="form" function="create_insurance_plan" submit="Create plan" success="Plan created" redirect="/hr/insurance/plans">
     <group title="Plan" cols="2">
-      <field name="code" label="Code" required="true"/>
       <field name="name" label="Name" required="true"/>
       <field name="insurer" label="Insurer" fieldType="many2one" source="list_insurers" optionLabel="name" entity="insurers" required="true"/>
       <field name="coverage_type" label="Type" fieldType="selection" options="basic, standard, premium, family, individual"/>

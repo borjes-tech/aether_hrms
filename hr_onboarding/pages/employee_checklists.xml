@@ -1,0 +1,11 @@
+<page extends="/hr/employees/{id}" roles="ob_officer,ob_manager" title="Checklists" params="employee={id}" sort="90">
+  <view type="list" model="ob_run" source="list_runs" open="/hr/onboarding/runs/{id}">
+    <columns>
+      <column field="number" label="Number"/>
+      <column field="kind" label="Kind" fieldType="badge"/>
+      <column field="anchor_date" label="Start / last day" fieldType="date"/>
+      <column field="status" label="Status" fieldType="badge"/>
+    </columns>
+    <empty title="No checklists" description="Onboarding and offboarding checklists for this person appear here."/>
+  </view>
+</page>

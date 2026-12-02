@@ -25,7 +25,7 @@ pub fn can_move(from: &str, to: &str) -> bool {
 /// The sections of the form and the fields each one holds. The names are those of HR's private details,
 /// so approval can hand them straight to `hire_employee`.
 pub const SECTIONS: &[(&str, &[&str])] = &[
-    ("personal", &["legal_name", "date_of_birth", "place_of_birth", "gender", "marital_status", "nationality", "private_email", "private_phone", "private_address"]),
+    ("personal", &["legal_name", "date_of_birth", "place_of_birth", "gender", "marital_status", "nationality", "private_email", "private_phone", "private_address", "education_level", "study_field"]),
     ("emergency", &["emergency_name", "emergency_relation", "emergency_phone"]),
     ("identity", &["passport_no", "passport_expiry", "visa_no", "work_permit_expiry"]),
     ("bank", &["bank_name", "bank_account_no"]),
@@ -168,6 +168,106 @@ pub fn check_submission(input: &Record, joining: Option<&str>, today: &str, mini
     Ok(())
 }
 
+/// The answer types HR can pick for a custom field; the names are those of the `<questionnaire>` page element.
+pub const ANSWER_KINDS: &[&str] = &["text", "long", "choice", "dropdown", "multi", "yes_no", "number", "date"];
+
+/// The choices of a custom field, from HR's comma-separated text.
+pub fn choices(options: Option<&str>) -> Vec<String> {
+    options.unwrap_or("").split(',').map(str::trim).filter(|c| !c.is_empty()).map(str::to_string).collect()
+}
+
+/// One answer as text HR can read, or why it is refused. `None` when nothing was given.
+fn answer_text(kind: &str, options: &[String], value: &Value) -> Result<Option<String>, &'static str> {
+    let given = match value {
+        Value::Null => return Ok(None),
+        Value::String(s) if s.trim().is_empty() => return Ok(None),
+        Value::Array(list) if list.is_empty() => return Ok(None),
+        other => other,
+    };
+    let as_text = || given.as_str().map(str::trim).map(str::to_string).ok_or("must be text");
+    let text = match kind {
+        "text" | "long" => {
+            let t = as_text()?;
+            if t.chars().count() > if kind == "long" { 4000 } else { 500 } { return Err("is too long"); }
+            t
+        }
+        "choice" | "dropdown" => {
+            let t = as_text()?;
+            if !options.contains(&t) { return Err("is not one of the choices"); }
+            t
+        }
+        "multi" => {
+            let picked: Vec<String> = given.as_array().ok_or("must be a list of choices")?.iter().filter_map(Value::as_str).map(str::to_string).collect();
+            if picked.is_empty() || picked.iter().any(|p| !options.contains(p)) { return Err("is not one of the choices"); }
+            picked.join(", ")
+        }
+        "yes_no" => match given {
+            Value::Bool(b) => if *b { "Yes" } else { "No" }.to_string(),
+            Value::String(s) if matches!(s.to_lowercase().as_str(), "yes" | "true") => "Yes".into(),
+            Value::String(s) if matches!(s.to_lowercase().as_str(), "no" | "false") => "No".into(),
+            _ => return Err("must be yes or no"),
+        },
+        "number" => {
+            let n = given.as_f64().or_else(|| given.as_str().and_then(|s| s.trim().parse::<f64>().ok())).ok_or("must be a number")?;
+            if !n.is_finite() { return Err("must be a number"); }
+            n.to_string()
+        }
+        "date" => {
+            let t = as_text()?;
+            if !is_calendar_date(&t) { return Err("must be a real date, such as 1990-02-28"); }
+            t
+        }
+        _ => return Err("has an answer type this form does not know"),
+    };
+    Ok(Some(text))
+}
+
+/// The new hire's answers to HR's custom fields, checked against the fields, as the list stored on the
+/// enrollment: `[{ question, label, answer }]`. The label is kept with the answer, so HR can still read it
+/// after the field is renamed or removed. The first problem is returned.
+pub fn check_answers(questions: &[Record], answers: &Record) -> Result<Vec<Record>, String> {
+    let mut kept = Vec::new();
+    for question in questions {
+        let id = question.get("id").and_then(Value::as_str).unwrap_or_default();
+        let label = question.get("label").and_then(Value::as_str).unwrap_or(id);
+        let kind = question.get("kind").and_then(Value::as_str).unwrap_or("text");
+        let options = choices(question.get("options").and_then(Value::as_str));
+        let answer = answer_text(kind, &options, answers.get(id).unwrap_or(&Value::Null)).map_err(|why| format!("\"{label}\" {why}"))?;
+        match answer {
+            Some(answer) => kept.push(json!({ "question": id, "label": label, "answer": answer })),
+            None if question.get("required").and_then(Value::as_bool) == Some(true) => return Err(format!("\"{label}\" is required")),
+            None => {}
+        }
+    }
+    Ok(kept)
+}
+
+/// The name as one line: first, middle and last, skipping the parts that are empty.
+pub fn full_name(row: &Record) -> String {
+    ["first_name", "middle_name", "last_name"]
+        .iter()
+        .filter_map(|field| row.get(*field).and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty()))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The first, middle and last name the new hire confirmed or corrected, trimmed. First and last are
+/// required; an empty middle name is `null`, so clearing it removes the one HR typed.
+pub fn names(input: &Record) -> Result<Record, String> {
+    let mut names = json!({});
+    for field in ["first_name", "middle_name", "last_name"] {
+        let value = input.get(field).and_then(Value::as_str).map(str::trim).unwrap_or("");
+        if value.chars().count() > 100 {
+            return Err(format!("{} is too long", field.replace('_', " ")));
+        }
+        if value.is_empty() && field != "middle_name" {
+            return Err(format!("{} is required", field.replace('_', " ")));
+        }
+        names[field] = if value.is_empty() { Value::Null } else { json!(value) };
+    }
+    Ok(names)
+}
+
 /// Whether the link has run out.
 pub fn expired(expires_at: Option<&str>, now: &str) -> bool {
     expires_at.is_some_and(|at| at < now)
@@ -293,5 +393,62 @@ mod phone_tests {
         assert_eq!(phone("+234 801 234 5678"), Phone::Number("+2348012345678".into()));
         assert_eq!(phone("+22012"), Phone::Invalid);
         assert_eq!(phone("08012345678"), Phone::Invalid);
+    }
+
+    #[test]
+    fn the_full_name_keeps_the_middle_name_and_skips_gaps() {
+        assert_eq!(full_name(&json!({ "first_name": "Ada", "middle_name": "King", "last_name": "Lovelace" })), "Ada King Lovelace");
+        assert_eq!(full_name(&json!({ "first_name": "Ada", "middle_name": " ", "last_name": "Lovelace" })), "Ada Lovelace");
+        assert_eq!(full_name(&json!({ "first_name": "Ada", "middle_name": null })), "Ada");
+    }
+
+    #[test]
+    fn names_need_a_first_and_last_and_may_clear_the_middle() {
+        let named = names(&json!({ "first_name": " Ada ", "middle_name": "", "last_name": "Lovelace" })).unwrap();
+        assert_eq!(named, json!({ "first_name": "Ada", "middle_name": null, "last_name": "Lovelace" }));
+        assert_eq!(names(&json!({ "first_name": "Ada", "last_name": " " })), Err("last name is required".into()));
+        assert_eq!(names(&json!({ "last_name": "Lovelace" })), Err("first name is required".into()));
+        assert_eq!(names(&json!({ "first_name": "A".repeat(101), "last_name": "L" })), Err("first name is too long".into()));
+    }
+}
+
+#[cfg(test)]
+mod answer_tests {
+    use super::*;
+
+    fn questions() -> Vec<Record> {
+        vec![
+            json!({ "id": "q1", "label": "Degree", "kind": "dropdown", "options": "Bachelor, Master", "required": true }),
+            json!({ "id": "q2", "label": "Languages", "kind": "multi", "options": "English, French" }),
+            json!({ "id": "q3", "label": "Driver", "kind": "yes_no" }),
+            json!({ "id": "q4", "label": "Graduated", "kind": "date" }),
+            json!({ "id": "q5", "label": "Years", "kind": "number" }),
+        ]
+    }
+
+    #[test]
+    fn good_answers_are_kept_with_their_labels() {
+        let kept = check_answers(&questions(), &json!({ "q1": "Bachelor", "q2": ["English", "French"], "q3": true, "q4": "2015-06-30", "q5": "3" })).unwrap();
+        let shown: Vec<&str> = kept.iter().map(|a| a["answer"].as_str().unwrap()).collect();
+        assert_eq!(shown, ["Bachelor", "English, French", "Yes", "2015-06-30", "3"]);
+        assert_eq!(kept[0]["label"], "Degree");
+        // Optional questions left empty are skipped.
+        assert_eq!(check_answers(&questions(), &json!({ "q1": "Master", "q2": [] })).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn bad_answers_are_named() {
+        assert_eq!(check_answers(&questions(), &json!({})), Err("\"Degree\" is required".into()));
+        assert_eq!(check_answers(&questions(), &json!({ "q1": "PhD" })), Err("\"Degree\" is not one of the choices".into()));
+        assert!(check_answers(&questions(), &json!({ "q1": "Master", "q2": ["Klingon"] })).is_err());
+        assert!(check_answers(&questions(), &json!({ "q1": "Master", "q4": "2015-02-30" })).unwrap_err().contains("real date"));
+        assert!(check_answers(&questions(), &json!({ "q1": "Master", "q5": "lots" })).is_err());
+        assert!(check_answers(&questions(), &json!({ "q1": "Master", "q3": "maybe" })).is_err());
+    }
+
+    #[test]
+    fn choices_split_on_commas() {
+        assert_eq!(choices(Some(" a, ,b ")), ["a", "b"]);
+        assert!(choices(None).is_empty());
     }
 }

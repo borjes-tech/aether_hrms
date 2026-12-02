@@ -1,0 +1,46 @@
+[[term]]
+id = "punch"
+term = "Punch"
+aliases = ["Clock-in", "Clock-out"]
+definition = "A record that someone came in or left, with time and place. Never edited: a [correction](#correction) adds a new punch that replaces it."
+pages = ["/hr/attendance/new", "/hr/attendance"]
+see = ["correction"]
+manual = "index"
+
+[[term]]
+id = "attendance_day"
+term = "Attendance day"
+definition = "One line per person and date, worked out from the shift, [punches](#punch), holidays and leave."
+pages = ["/hr/attendance", "/hr/attendance/days/{id}"]
+see = ["punch"]
+manual = "index"
+
+[[term]]
+id = "correction"
+term = "Correction"
+aliases = ["Regularisation"]
+definition = "A request to fix a wrong or missing [punch](#punch). Decided by the manager or an administrator, never the person."
+pages = ["/hr/attendance/days/{id}", "/hr/attendance/approvals/corrections"]
+see = ["punch"]
+manual = "index"
+
+[[term]]
+id = "shift"
+term = "Shift"
+definition = "Working hours for a day, with the late and early tolerances and breaks."
+pages = ["/hr/attendance/roster", "/hr/attendance/shift-requests/new"]
+manual = "requests"
+
+[[term]]
+id = "on_duty"
+term = "On duty"
+definition = "Working away from the usual place on company business. Asked for with an attendance request."
+pages = ["/hr/attendance/requests/new"]
+manual = "requests"
+
+[[term]]
+id = "overtime"
+term = "Overtime"
+definition = "Time worked past the shift, weighed by the kind of day and passed to payroll once approved."
+pages = ["/hr/attendance/roster"]
+manual = "managers"

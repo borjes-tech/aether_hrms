@@ -39,6 +39,7 @@ Salary structures (exact-decimal Swift payroll formulas), parallel batched pay r
 - `pay_setting.periods_per_year` replaces the fixed 12; `exemptions_annual` is filled only for structures that declare it.
 - `bulk_assign_structure` assigns up to 100 people per call and reports failures per person.
 - Extra pay (incentive, retention, additional salary, arrears) is a `hr_compensation` adjustment/award, not a payroll model.
+- Staff loans (`hr_loan`, optional): a component whose formula mentions `loan_deduction` (usually a deduction with the formula `loan_deduction`) gets the person's repayment from `hr_loan.payroll_loan_plan`, capped by the loan's share of the wage in the employment terms. The split by loan is kept on the payslip (`inputs.loan_lines`) and booked with `payroll_loan_report` when the run is approved (once per run and loan). A correction run repeats what the corrected run took and books nothing again.
 
 ## Functions, commands, events
 

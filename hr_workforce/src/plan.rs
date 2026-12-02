@@ -27,6 +27,35 @@ struct NewPlan {
 }
 
 #[derive(Deserialize)]
+struct PlanForm {
+    name: String,
+    period_from: String,
+    period_to: String,
+    #[serde(default)]
+    department: Option<String>,
+    #[serde(default)]
+    currency: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
+    position: String,
+    planned_hires: i64,
+    #[serde(default)]
+    cost_per_hire: Option<Decimal>,
+}
+
+#[derive(Deserialize)]
+struct LineForm {
+    /// The plan.
+    id: String,
+    position: String,
+    planned_hires: i64,
+    #[serde(default)]
+    cost_per_hire: Option<Decimal>,
+    #[serde(default)]
+    notes: Option<String>,
+}
+
+#[derive(Deserialize)]
 struct Lines {
     id: String,
     lines: Vec<Record>,
@@ -225,6 +254,44 @@ handler! {
 
     fn list_staffing_plans(_: Empty) -> Vec<Record> {
         db::find("wf_plan").order_by("-period_from").limit(200).all()
+    }
+
+    /// The plan alone and its lines, for its page.
+    fn plan_record(input: Id) -> Record {
+        require("wf_plan", &input.id, "plan")
+    }
+
+    fn plan_lines(input: Id) -> Vec<Record> {
+        lines_of(&input.id)
+    }
+
+    /// The "New plan" form: a plan starts with its first line; more are added on its page.
+    fn create_plan_form(input: PlanForm) -> Record {
+        let line = json!({ "position": input.position, "planned_hires": input.planned_hires, "cost_per_hire": input.cost_per_hire });
+        make(NewPlan {
+            name: input.name,
+            period_from: input.period_from,
+            period_to: input.period_to,
+            department: input.department,
+            currency: input.currency,
+            notes: input.notes,
+            lines: vec![line],
+        })
+    }
+
+    /// The "Add line" form on a plan's page (the plan is the page's `id`).
+    fn add_plan_line(input: LineForm) -> Record {
+        let mut lines = lines_of(&input.id)?;
+        lines.push(json!({ "position": input.position, "planned_hires": input.planned_hires, "cost_per_hire": input.cost_per_hire, "notes": input.notes }));
+        replace_lines(Lines { id: input.id, lines })
+    }
+
+    /// Remove one line (a button on the plan's lines); a plan keeps at least one.
+    fn remove_plan_line(input: Id) -> Record {
+        let line = require("wf_plan_line", &input.id, "line")?;
+        let plan = text(&line, "plan").unwrap_or_default().to_string();
+        let lines: Vec<Record> = lines_of(&plan)?.into_iter().filter(|l| text(l, "id") != text(&line, "id")).collect();
+        replace_lines(Lines { id: plan, lines })
     }
 
     fn get_staffing_plan(input: Id) -> Option<Value> {

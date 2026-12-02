@@ -1,13 +1,14 @@
 <page route="/hr/travel" title="Business travel" model="trv_trip" icon="plane">
-  <view type="list" model="trv_trip" source="my_trips">
+  <view type="list" model="trv_trip" source="my_trips" open="/hr/travel/trips/{id}" create="/hr/travel/new" create_label="Plan a trip">
+    <filter field="state" label="State" options="Draft=draft,Submitted=submitted,Approved=approved,Rejected=rejected,Completed=completed,Cancelled=cancelled"/>
     <columns>
       <column field="reference" label="Reference"/>
       <column field="destination" label="Destination"/>
       <column field="start_date" label="From" fieldType="date"/>
       <column field="end_date" label="To" fieldType="date"/>
       <column field="estimate_total" label="Estimate"/>
-      <column field="state" label="State"/>
+      <column field="state" label="State" fieldType="badge"/>
     </columns>
-    <empty title="No trips" description="Plan a trip to see it here."/>
+    <empty title="No trips" description="Use Plan a trip, add its legs and costs, then send it for approval."/>
   </view>
 </page>

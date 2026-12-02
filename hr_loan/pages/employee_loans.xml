@@ -1,0 +1,13 @@
+<page extends="/hr/employees/{id}" roles="loan_admin" title="Pay &amp; benefits" section="Loans" params="employee={id}" sort="82">
+  <view type="list" model="loan" source="employee_loans">
+    <columns>
+      <column field="reference" label="Reference"/>
+      <column field="purpose" label="Purpose"/>
+      <column field="principal" label="Amount"/>
+      <column field="paid_total" label="Repaid"/>
+      <column field="first_due" label="First instalment" fieldType="date"/>
+      <column field="state" label="State" fieldType="badge"/>
+    </columns>
+    <empty title="No loans" description="This person has not asked for a loan or advance."/>
+  </view>
+</page>

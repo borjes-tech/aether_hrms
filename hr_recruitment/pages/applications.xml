@@ -1,0 +1,14 @@
+<page route="/hr/recruitment/applications" title="Applications" model="rec_application" menu_group="Recruitment" icon="file-user" sort="20" roles="recruiter,recruit_manager">
+  <view type="list" model="rec_application" source="list_applications" open="/hr/recruitment/applications/{id}">
+    <search fields="candidate"/>
+    <filter field="status" label="Status" options="Active=active,Hired=hired,Rejected=rejected,Withdrawn=withdrawn"/>
+    <columns>
+      <column field="candidate" label="Candidate"/>
+      <column field="opening" label="Opening"/>
+      <column field="stage" label="Stage" fieldType="badge"/>
+      <column field="status" label="Status" fieldType="badge"/>
+      <column field="stage_changed_on" label="In stage since" fieldType="date"/>
+    </columns>
+    <empty title="No applications" description="Applicants are added on an opening's page, or apply through the careers page."/>
+  </view>
+</page>

@@ -2,8 +2,8 @@
 
 use aether_sdk::prelude::*;
 
-use crate::common::{id_of, now_text, text, Record};
-use crate::{rules, token};
+use crate::common::{id_of, now_text, require_hr, text, Record};
+use crate::{custom, rules, token};
 
 #[derive(Deserialize)]
 struct Token {
@@ -63,7 +63,11 @@ fn read(input: Token) -> Result<Record> {
         db::update::<Record>("enrollment", &id, &json!({ "status": "in_progress", "opened_at": now_text()? }))?;
     }
     let mut view = json!({
-        "name": format!("{} {}", text(&row, "first_name").unwrap_or(""), text(&row, "last_name").unwrap_or("")).trim(),
+        "name": rules::full_name(&row),
+        // Filled in with what HR typed, for the new hire to confirm or correct.
+        "first_name": row["first_name"],
+        "middle_name": row["middle_name"],
+        "last_name": row["last_name"],
         "email": row["email"],
         "hire_date": row["hire_date"],
         "review_note": row["review_note"],
@@ -103,6 +107,7 @@ fn submit(input: Record) -> Result<Record> {
     }
     let (minimum, today) = (minimum_age_of(&row), now_text()?[..10].to_string());
     rules::check_submission(&input, text(&row, "hire_date"), &today, minimum).map_err(Error::msg)?;
+    let names = rules::names(&input).map_err(Error::msg)?;
     let id = id_of(&row)?.to_string();
     let moment = now_text()?;
     for (kind, _) in rules::SECTIONS {
@@ -121,17 +126,46 @@ fn submit(input: Record) -> Result<Record> {
             }
         }
     }
-    // The link is spent: it stops working now. If HR sends something back, they send a new link.
-    let mut update = json!({ "status": "submitted", "submitted_at": moment, "acknowledged_at": moment, "review_note": null, "token_hash": null });
+    let mut update = json!({ "acknowledged_at": moment });
+    // The names as the new hire confirmed them: approval hires under these.
+    if let (Some(update), Some(names)) = (update.as_object_mut(), names.as_object()) {
+        update.extend(names.clone());
+    }
     if let Some(files) = input.get("documents").filter(|f| !f.is_null() && f.to_string().len() < 200_000) {
+        // Uploaded from the public form under this plugin's guard: register them so HR can read them (`can_read_media`).
+        for key in files.as_array().into_iter().flatten().filter_map(|f| f.get("key").and_then(Value::as_str)) {
+            aether_sdk::media::protect(key)?;
+        }
         update["files"] = files.clone();
     }
     db::update::<Record>("enrollment", &id, &update)?;
-    events::emit("enrollment_submitted", &json!({ "enrollment": id }))?;
-    Ok(json!({ "ok": true, "open_page": done_page(text(&input, "token").unwrap_or_default()) }))
+    let token = text(&input, "token").unwrap_or_default();
+    // HR's own questions come next; the details are sent once they are answered.
+    if !custom::asked()?.is_empty() {
+        return Ok(json!({ "ok": true, "open_page": format!("/enroll/{}/more", token.trim()) }));
+    }
+    finish(&id)?;
+    Ok(json!({ "ok": true, "open_page": done_page(token) }))
+}
+
+/// Everything is in: the enrollment goes to HR for review.
+pub(crate) fn finish(id: &str) -> Result<()> {
+    // The link is spent: it stops working now. If HR sends something back, they send a new link.
+    let update = json!({ "status": "submitted", "submitted_at": now_text()?, "review_note": null, "token_hash": null });
+    db::update::<Record>("enrollment", id, &update)?;
+    events::emit("enrollment_submitted", &json!({ "enrollment": id }))
+}
+
+/// The media guard: files a new hire uploaded are readable by HR only.
+fn guard_allows(_: Value) -> Result<Value> {
+    Ok(json!({ "allow": require_hr().is_ok() }))
 }
 
 handler! {
+    fn can_read_media(input: Value) -> Value {
+        guard_allows(input)
+    }
+
     /// The form's data, open to anyone holding the link.
     fn enroll_get(input: Token) -> Record {
         read(input)

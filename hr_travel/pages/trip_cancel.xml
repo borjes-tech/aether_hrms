@@ -1,0 +1,5 @@
+<page route="/hr/travel/trips/{id}/cancel" title="Cancel trip" model="trv_trip" menu="false">
+  <view type="form" function="cancel_trip" submit="Cancel trip" success="Trip cancelled" redirect="/hr/travel">
+    <field name="reason" label="Why is it cancelled?" fieldType="textarea" required="true"/>
+  </view>
+</page>

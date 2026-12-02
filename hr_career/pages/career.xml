@@ -1,5 +1,5 @@
 <page route="/hr/career" title="Career" model="career_change" icon="arrow-up-right">
-  <view type="list" model="career_change" source="list_career_changes">
+  <view type="list" model="career_change" source="list_career_changes" create="/hr/career/reject" create_label="Reject a change">
     <columns>
       <column field="reference" label="Reference"/>
       <column field="employee" label="Employee"/>
@@ -8,8 +8,7 @@
       <column field="state" label="State"/>
     </columns>
     <actions>
-      <action name="approve" label="Approve" function="approve_career_change"/>
-      <action name="reject" label="Reject" function="reject_career_change"/>
+      <action name="approve" label="Approve" function="approve_career_change" confirm="Approve this change?"/>
     </actions>
     <empty title="No changes" description="Promotions, transfers and pay changes appear here."/>
   </view>

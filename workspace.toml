@@ -36,3 +36,4 @@ hr_benefits = { path = "./hr_benefits" }
 hr_insurance = { path = "./hr_insurance" }
 hr_referral = { path = "./hr_referral" }
 hr_documents = { path = "./hr_documents" }
+hr_assistant = { path = "./hr_assistant" }

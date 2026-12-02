@@ -15,7 +15,9 @@ See docs/design.md in this plugin (hr_expense/docs/design.md).
 """
 authors = [{ name = "Aether", email = "hello@aether.local" }]
 dependencies = ["hr", "currency"]
-capabilities = ["db::query", "db::mutate", "events::emit", "db::transaction", "plugins::call", "storage::read", "storage::write", "ocr::parse"]
+# With hr_compensation installed and the setting on, approved reimbursements are paid through payroll.
+optional_dependencies = ["hr_compensation"]
+capabilities = ["db::query", "db::mutate", "events::emit", "db::transaction", "plugins::call", "storage::read", "storage::write", "ocr::parse", "settings::get"]
 access_models = [
   { name = "expense_category", permissions = ["read", "write"] },
   { name = "expense_policy", permissions = ["read", "write"] },
@@ -92,3 +94,15 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "hrms"
+
+[[setting_group]]
+id = "hr_expense"
+label = "Expenses"
+icon = "receipt"
+
+[[setting]]
+group = "hr_expense"
+key = "hr_expense.reimburse_through_payroll"
+label = "Pay expense reimbursements through payroll"
+value = false
+description = "When on (and HR Compensation is installed), an approved report's amount owed is added to the next payslip as Expense reimbursement and the report is closed. Reports in another currency than the base one are still paid by finance. Payroll structures need a component with the formula adj_expense_reimbursement."

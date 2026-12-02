@@ -154,7 +154,7 @@ fn new_centre(input: Named) -> Result<Record> {
             "cost_center",
             &json!({
                 "name": name,
-                "code": input.code.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+                "code": crate::common::new_code("cost_center", input.code.as_deref(), name)?,
                 "is_active": input.is_active,
             }),
         ),

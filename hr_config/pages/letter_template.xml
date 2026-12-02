@@ -1,7 +1,7 @@
 <page route="/hr/config/letters/templates/{id}" title="Letter template" menu="false" roles="hr_career.career_admin">
   <view type="form" source="get_letter_template" function="update_letter_template" submit="Save" success="Saved">
     <group title="Template" cols="2">
-      <field name="code" label="Code" required="true"/>
+      <field name="code" label="Code" readonly="true" help="Made from the name when the record was created."/>
       <field name="name" label="Name" required="true"/>
       <field name="kind" label="Kind" fieldType="selection" required="true"
              options="appointment, relieving, experience, promotion, demotion, transfer, grade_change, pay_change, any"/>

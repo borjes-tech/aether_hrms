@@ -1,0 +1,37 @@
+[[term]]
+id = "adjustment"
+term = "Adjustment"
+definition = "An amount added to or taken from a payslip under a [pay code](#pay_code), once or for several months."
+pages = ["/hr/compensation", "/hr/compensation/adjustments/{id}"]
+see = ["pay_code"]
+manual = "index"
+
+[[term]]
+id = "pay_code"
+term = "Pay code"
+definition = "The label an [adjustment](#adjustment) is totalled under on the payslip."
+pages = ["/hr/compensation"]
+see = ["adjustment"]
+manual = "index"
+
+[[term]]
+id = "award"
+term = "Award"
+aliases = ["Incentive", "Retention bonus"]
+definition = "A one-off payment decided by someone other than the person who asked for it."
+pages = ["/hr/compensation"]
+manual = "index"
+
+[[term]]
+id = "locked_period"
+term = "Locked period"
+definition = "A pay period whose pay run was approved. Nothing in it changes; corrections go in a later period."
+pages = ["/hr/compensation"]
+manual = "index"
+
+[[term]]
+id = "gratuity"
+term = "Gratuity"
+definition = "A payment on leaving, worked out from length of service with slab rules."
+pages = ["/hr/compensation"]
+manual = "index"

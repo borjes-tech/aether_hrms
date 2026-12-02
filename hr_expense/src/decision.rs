@@ -101,7 +101,7 @@ fn approve(input: Approve) -> Result<Record> {
         .map(|l| format!("{} ({})", text(l, "description").unwrap_or("line"), flags_of(l).join("/")))
         .collect();
     if !flagged.is_empty() && !input.acknowledge {
-        return Err(Error::msg(format!("{} line(s) are flagged: {}. Look at them and approve with acknowledge", flagged.len(), flagged.join(", "))));
+        return Err(Error::msg(format!("{} line(s) are flagged: {}. Look at them, then use Approve a flagged report under Reports to approve", flagged.len(), flagged.join(", "))));
     }
 
     // Amounts: every line approved in full up to its cap unless the approver says otherwise.
@@ -189,8 +189,51 @@ fn approve(input: Approve) -> Result<Record> {
     )?;
     if closes {
         events::emit("report_closed", &json!({ "report": input.id, "employee": person }))?;
+    } else if !net.is_zero() && !net.is_negative() {
+        // The approval stands whatever happens here: a report payroll cannot take stays with finance.
+        if let Ok(true) = through_payroll(&input.id, &report, &person, net, &settlement) {
+            events::emit("report_closed", &json!({ "report": input.id, "employee": person }))?;
+        }
     }
     db::get::<Record>("expense_report", &input.id)?.ok_or_else(|| Error::msg("the report is gone"))
+}
+
+/// When the organisation pays reimbursements through payroll (setting `hr_expense.reimburse_through_payroll`),
+/// hand what is owed to hr_compensation as a one-off `expense_reimbursement` and record the report as paid, so
+/// finance cannot pay it a second time. Answers whether payroll took it.
+fn through_payroll(id: &str, report: &Record, person: &str, net: Decimal, settlement: &str) -> Result<bool> {
+    let wanted = aether_sdk::settings::get("hr_expense.reimburse_through_payroll")?.is_some_and(|v| v == json!(true) || v == json!("true"));
+    if !wanted || !plugins::available("hr_compensation")? {
+        return Ok(false);
+    }
+    // shortcut: adjustments carry no currency and payroll pays them in the payslip's, so only reports settled in
+    // the base currency go this way; compare with the person's pay currency if staff are paid in others.
+    let base: Value = plugins::call("currency", "get_base", &json!({}))?;
+    if !base.get("code").and_then(Value::as_str).is_some_and(|code| code.eq_ignore_ascii_case(settlement)) {
+        return Ok(false);
+    }
+    let number = text(report, "number").unwrap_or(id).to_string();
+    let _: Value = plugins::call("hr_compensation", "ensure_pay_code", &json!({ "code": "expense_reimbursement", "kind": "earning" }))?;
+    let adjustment: Record = plugins::call(
+        "hr_compensation",
+        "add_adjustment",
+        &json!({
+            "employee": person, "code": "expense_reimbursement", "amount": net, "mode": "one_off", "pay_date": format_date(today_date()?),
+            "reason": format!("Expense report {number}"), "source_plugin": "hr_expense", "source_ref": number,
+        }),
+    )?;
+    let reference = format!("payroll:{}", text(&adjustment, "id").unwrap_or_default());
+    if db::find::<Record>("expense_payment").filter("reference", reference.as_str()).first()?.is_none() {
+        db::transaction()
+            .create(
+                "expense_payment",
+                &json!({ "kind": "reimbursement", "report": id, "reference": reference, "amount": net, "currency": settlement, "paid_on": format_date(today_date()?) }),
+            )
+            .update("expense_report", id, &json!({ "reimbursed_total": net, "state": "closed" }))
+            .run()
+            .map_err(|e| e.or("could not record the payroll reimbursement"))?;
+    }
+    Ok(true)
 }
 
 fn reject(input: Reject) -> Result<Record> {

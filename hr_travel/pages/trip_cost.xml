@@ -1,0 +1,7 @@
+<page route="/hr/travel/trips/{id}/cost" title="Add cost" model="trv_cost" menu="false">
+  <view type="form" function="add_cost_to_trip" submit="Add cost" success="Cost added" redirect="/hr/travel/trips/{id}">
+    <field name="kind" label="Kind" fieldType="selection" options="Lodging=lodging, Registration=registration, Visa=visa, Insurance=insurance, Other=other" required="true"/>
+    <field name="description" label="What"/>
+    <field name="amount" label="Amount" fieldType="float" required="true"/>
+  </view>
+</page>

@@ -1,4 +1,4 @@
-<page route="/hr/enrollments/{id}" title="Enrollment" model="enrollment" menu="false" roles="hr_user,hr_manager">
+<page route="/hr/enrollments/{id}" title="Enrollment" model="enrollment" menu="false" roles="hr.hr_user,hr.hr_manager">
   <view type="form" source="get_enrollment">
     <statusbar field="status" options="draft, invited, in_progress, submitted, changes_requested, approved, expired, cancelled"/>
     <header>
@@ -9,43 +9,56 @@
       <button showWhen="status=submitted" label="Approve and hire" function="approve_enrollment" confirm="Create the employee from these details?"/>
       <button showWhen="status=draft,status=invited,status=in_progress,status=submitted,status=changes_requested" label="Cancel enrollment" function="cancel_enrollment" confirm="Cancel this enrollment? The link stops working."/>
     </header>
-    <group title="The person" cols="2">
-      <field name="status" label="Status" fieldType="selection" readonly="true"
-             options="draft, invited, in_progress, submitted, changes_requested, approved, expired, cancelled"/>
-      <field name="status_note" label="What this means" readonly="true"/>
+    <group cols="2">
+      <field name="status_note" label="What this means" readonly="true" colspan="2" showWhen="status_note!="/>
       <field name="name" label="Name" readonly="true"/>
       <field name="email" label="Email" readonly="true"/>
       <field name="hire_date" label="Date of joining" fieldType="date" readonly="true"/>
       <field name="expires_at" label="Link expires" fieldType="datetime" readonly="true"/>
-      <field name="section_summary" label="Sections" readonly="true" colspan="2"/>
-      <field name="review_note" label="Note sent back" readonly="true" colspan="2"/>
+      <field name="section_summary" label="Sections" readonly="true" colspan="2" showWhen="section_summary!="/>
+      <field name="review_note" label="Note sent back" fieldType="text" readonly="true" colspan="2" showWhen="review_note!="/>
     </group>
-    <group title="Personal" cols="2">
-      <field name="legal_name" label="Legal name" readonly="true"/>
-      <field name="date_of_birth" label="Date of birth" fieldType="date" readonly="true"/>
-      <field name="place_of_birth" label="Place of birth" readonly="true"/>
-      <field name="gender" label="Gender" readonly="true"/>
-      <field name="marital_status" label="Marital status" readonly="true"/>
-      <field name="nationality" label="Nationality" readonly="true"/>
-      <field name="private_email" label="Personal email" readonly="true"/>
-      <field name="private_phone" label="Personal phone" readonly="true"/>
-      <field name="private_address" label="Address" fieldType="text" readonly="true"/>
-    </group>
-    <group title="Emergency contact" cols="2">
-      <field name="emergency_name" label="Name" readonly="true"/>
-      <field name="emergency_relation" label="Relationship" readonly="true"/>
-      <field name="emergency_phone" label="Phone" readonly="true"/>
-    </group>
-    <group title="Identity" cols="2">
-      <field name="passport_no" label="Passport number" readonly="true"/>
-      <field name="passport_expiry" label="Passport expires" fieldType="date" readonly="true"/>
-      <field name="visa_no" label="Visa number" readonly="true"/>
-      <field name="work_permit_expiry" label="Work permit expires" fieldType="date" readonly="true"/>
-      <field name="files" label="Documents" fieldType="file" multiple="true" readonly="true" colspan="2"/>
-    </group>
-    <group title="Bank" cols="2">
-      <field name="bank_name" label="Bank" readonly="true"/>
-      <field name="bank_account_no" label="Account number" readonly="true"/>
-    </group>
+    <notebook>
+      <page title="Personal">
+        <group cols="3">
+          <field name="legal_name" label="Legal name" readonly="true"/>
+          <field name="date_of_birth" label="Date of birth" fieldType="date" readonly="true"/>
+          <field name="place_of_birth" label="Place of birth" readonly="true"/>
+          <field name="nationality" label="Nationality" readonly="true"/>
+          <field name="gender" label="Gender" readonly="true"/>
+          <field name="marital_status" label="Marital status" readonly="true"/>
+          <field name="education_level" label="Highest education" readonly="true"/>
+          <field name="study_field" label="Field of study" readonly="true"/>
+        </group>
+      </page>
+      <page title="Contact">
+        <group cols="2">
+          <field name="private_email" label="Personal email" readonly="true"/>
+          <field name="private_phone" label="Personal phone" readonly="true"/>
+          <field name="private_address" label="Address" fieldType="text" readonly="true" colspan="2"/>
+        </group>
+        <group title="Emergency contact" cols="3">
+          <field name="emergency_name" label="Name" readonly="true"/>
+          <field name="emergency_relation" label="Relationship" readonly="true"/>
+          <field name="emergency_phone" label="Phone" readonly="true"/>
+        </group>
+      </page>
+      <page title="Documents and bank">
+        <group cols="2">
+          <field name="passport_no" label="Passport number" readonly="true"/>
+          <field name="passport_expiry" label="Passport expires" fieldType="date" readonly="true"/>
+          <field name="visa_no" label="Visa number" readonly="true"/>
+          <field name="work_permit_expiry" label="Work permit expires" fieldType="date" readonly="true"/>
+          <field name="bank_name" label="Bank" readonly="true"/>
+          <field name="bank_account_no" label="Account number" readonly="true"/>
+          <field name="files" label="Documents" fieldType="file" multiple="true" readonly="true" colspan="2"/>
+        </group>
+      </page>
+      <page title="Custom fields">
+        <group cols="1">
+          <field name="custom_answers" label="Answers" fieldType="text" readonly="true"/>
+        </group>
+      </page>
+    </notebook>
   </view>
 </page>

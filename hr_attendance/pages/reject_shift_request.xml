@@ -1,0 +1,8 @@
+<page route="/hr/attendance/approvals/shifts/reject" title="Reject a shift request" menu="false" model="att_shift_request">
+  <view type="form" function="reject_shift_request" submit="Reject" success="Rejected" redirect="/hr/attendance/approvals/shifts">
+    <group title="Reject a shift request" cols="1">
+      <field name="id" label="Request" fieldType="many2one" source="shift_requests_waiting_for_me" optionLabel="reference" required="true"/>
+      <field name="note" label="Reason" fieldType="textarea" required="true" help="The employee sees this."/>
+    </group>
+  </view>
+</page>

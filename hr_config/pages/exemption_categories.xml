@@ -1,4 +1,4 @@
-<page route="/hr/config/payroll/exemption-categories" title="Exemption categories" menu_group="Payroll" icon="shield-check" sort="41" roles="hr_payroll.payroll_admin">
+<page menu_when="has_hr_payroll" route="/hr/config/payroll/exemption-categories" title="Exemption categories" menu_group="Payroll" icon="shield-check" sort="41" roles="hr_payroll.payroll_admin">
   <view type="list" source="list_exemption_categories" create="/hr/config/payroll/exemption-categories/new" create_label="New">
     <columns>
       <column field="code" label="Code"/>

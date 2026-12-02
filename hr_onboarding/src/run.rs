@@ -315,6 +315,41 @@ fn begin_onboarding(input: Begin) -> Result<Record> {
     })
 }
 
+/// hr hired (or rehired) someone: start their onboarding from the template that fits, owned by their manager.
+/// Runs as the kernel and is delivered at least once, so a person with an open onboarding, or for whom no
+/// active template fits, is left alone.
+fn on_hired(received: aether_sdk::events::Received) -> Result<Value> {
+    let Some(id) = received.payload["employee"].as_str() else { return Ok(json!({ "skipped": "no employee in the event" })) };
+    let person = employee(id)?;
+    let Some(party) = text(&person, "party").map(str::to_string) else { return Ok(json!({ "skipped": "no party" })) };
+    let open = db::count("ob_run", Filter::eq("party", party.as_str()).and(Filter::eq("kind", "onboard")).and(Filter::one_of("status", ["pending", "in_process"])))?;
+    if open > 0 {
+        return Ok(json!({ "skipped": "already onboarding" }));
+    }
+    let Ok(template) = pick_template("onboard", text(&person, "department"), text(&person, "job")) else {
+        return Ok(json!({ "skipped": "no onboarding template fits" }));
+    };
+    let day = match text(&person, "hire_date") {
+        Some(date) => parse_date(date)?,
+        None => today_date()?,
+    };
+    let owner = match text(&person, "manager") {
+        Some(manager) => employee(manager).ok(),
+        None => None,
+    };
+    let run = start(Start {
+        kind: "onboard",
+        template,
+        anchors: Anchors { start: Some(day), ..Anchors::default() },
+        primary: day,
+        party: Some(party),
+        employee: Some(person),
+        departure: None,
+        owner,
+    })?;
+    Ok(json!({ "run": run["id"] }))
+}
+
 #[derive(Deserialize)]
 struct Complete {
     id: String,
@@ -485,6 +520,8 @@ struct Search {
     kind: Option<String>,
     #[serde(default)]
     status: Option<String>,
+    #[serde(default)]
+    employee: Option<String>,
 }
 
 /// Every task that is overdue and still to do, on any run that is pending or in process, with the run's kind and
@@ -558,6 +595,11 @@ handler! {
         begin_onboarding(input)
     }
 
+    /// Listener for `hr.employee_hired` and `hr.employee_rehired`.
+    fn on_employee_hired(received: aether_sdk::events::Received) -> Value {
+        on_hired(received)
+    }
+
     fn complete_task(input: Complete) -> Record {
         complete(input)
     }
@@ -589,7 +631,7 @@ handler! {
     fn list_runs(input: Option<Search>) -> Vec<Record> {
         let input = input.unwrap_or_default();
         let mut find = db::find::<Record>("ob_run").order_by("-anchor_date").limit(500);
-        for (field, value) in [("kind", &input.kind), ("status", &input.status)] {
+        for (field, value) in [("kind", &input.kind), ("status", &input.status), ("employee", &input.employee)] {
             if let Some(value) = value {
                 find = find.filter(field, value.as_str());
             }

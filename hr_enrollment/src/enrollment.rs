@@ -4,7 +4,7 @@ use aether_sdk::db::Filter;
 use aether_sdk::prelude::*;
 
 use crate::common::{explain, get, id_of, in_days, now, now_text, pick, require_hr, text, Empty, Id, Record, HR_MANAGER};
-use crate::{rules, token};
+use crate::{custom, rules, token};
 
 const START: &[&str] = &[
     "first_name", "middle_name", "last_name", "email", "work_email", "phone", "department", "job", "position", "manager",
@@ -35,10 +35,10 @@ fn clean(mut value: Record) -> Record {
 
 /// A row as HR sees it. The token hash never leaves the plugin.
 fn shown(mut row: Record) -> Record {
-    let name = format!("{} {}", text(&row, "first_name").unwrap_or(""), text(&row, "last_name").unwrap_or(""));
+    let name = rules::full_name(&row);
     if let Some(fields) = row.as_object_mut() {
         fields.remove("token_hash");
-        fields.insert("name".into(), json!(name.trim()));
+        fields.insert("name".into(), json!(name));
     }
     row
 }
@@ -133,14 +133,19 @@ fn list(input: Search) -> Result<Vec<Record>> {
     require_hr()?;
     let mut find = db::find::<Record>("enrollment");
     // The Filters menu sends its choice as `filter`. With no status chosen the list shows
-    // what is waiting for HR; the "all" option shows everything.
+    // every open enrollment (closed ones are approved, expired or cancelled); "all" shows everything.
     let mut chosen = input.filter.as_ref().and_then(Value::as_object).cloned().unwrap_or_default();
     let status = chosen.remove("status");
     let all = status.as_ref().and_then(Value::as_str) == Some("all");
     let status = match status {
         _ if all => None,
         Some(s) => Some(s),
-        None => input.status.as_deref().filter(|s| !s.is_empty()).map(|s| json!(s)).or_else(|| Some(json!("submitted"))),
+        None => input
+            .status
+            .as_deref()
+            .filter(|s| !s.is_empty())
+            .map(|s| json!(s))
+            .or_else(|| Some(json!({ "nin": ["approved", "expired", "cancelled"] }))),
     };
     if let Some(status) = status {
         chosen.insert("status".to_string(), status);
@@ -167,6 +172,10 @@ fn show(id: &str) -> Result<Record> {
         let kind = text(&section, "kind").unwrap_or("").to_string();
         let status = text(&section, "status").unwrap_or("").replace('_', " ");
         summary.push(format!("{kind}: {status}"));
+        if kind == "custom" {
+            row["custom_answers"] = json!(custom::answers_text(section.get("data")));
+            continue;
+        }
         if let (Some(data), Some(fields)) = (section.get("data").and_then(Value::as_object), row.as_object_mut()) {
             for (key, value) in data {
                 fields.insert(key.clone(), value.clone());
@@ -216,6 +225,10 @@ fn rotate(row: &Record, next_status: &str) -> Result<(Record, String, String)> {
     Ok((saved, format!("{base}/enroll/{secret}"), expires))
 }
 
+fn escape(value: &str) -> String {
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+}
+
 fn issue(row: &Record, note: Option<&str>, next_status: &str) -> Result<Record> {
     let (saved, link, expires) = rotate(row, next_status)?;
     let first = text(row, "first_name").unwrap_or("");
@@ -224,10 +237,24 @@ fn issue(row: &Record, note: Option<&str>, next_status: &str) -> Result<Record> 
         None => format!("Hello {first},\n\nWelcome. Please complete your enrollment so we can set you up before you start.\n"),
     };
     let body = format!("{intro}\nOpen your enrollment form:\n{link}\n\nThe link is yours alone and works until {}.", &expires[..10]);
+    let lead = match note {
+        Some(note) => format!(
+            "<p>A few things need your attention before we can finish your enrollment:</p>\n<p><strong>{}</strong></p>",
+            escape(note).replace('\n', "<br>")
+        ),
+        None => "<p>Welcome. Please complete your enrollment so we can set you up before you start.</p>".to_string(),
+    };
+    let html = format!(
+        "<p>Hello {},</p>\n{lead}\n<p><a class=\"button\" href=\"{}\">Open your enrollment form</a></p>\n<p style=\"font-size:13px;color:#666666;\">The link is yours alone and works until {}.</p>",
+        escape(first),
+        escape(&link),
+        escape(&expires[..10])
+    );
     let to = text(row, "email").unwrap_or_default().to_string();
     communication::email([to])
         .subject(if note.is_some() { "Changes needed on your enrollment" } else { "Complete your enrollment" })
         .text(&body)
+        .html(&html)
         .send()
         .map_err(|error| Error::msg(format!("the email could not be sent ({error}); the old link no longer works, so send the invitation again")))?;
     Ok(shown(saved))
@@ -290,6 +317,8 @@ struct Changes {
     bank: bool,
     #[serde(default)]
     acknowledgement: bool,
+    #[serde(default)]
+    custom: bool,
 }
 
 fn ask_for_changes(input: Changes) -> Result<Record> {
@@ -304,7 +333,7 @@ fn ask_for_changes(input: Changes) -> Result<Record> {
     }
     let chosen: Vec<&str> = [
         ("personal", input.personal), ("emergency", input.emergency), ("identity", input.identity),
-        ("bank", input.bank), ("acknowledgement", input.acknowledgement),
+        ("bank", input.bank), ("acknowledgement", input.acknowledgement), ("custom", input.custom),
     ]
     .into_iter()
     .filter_map(|(kind, on)| on.then_some(kind))
@@ -387,7 +416,8 @@ fn approve(input: Id) -> Result<Record> {
     if let Some(work) = text(&row, "work_email").map(str::trim).filter(|w| !w.is_empty()) {
         terms["email"] = json!(work);
     }
-    for section in &sections {
+    // Custom answers have no place on the employee; they stay on the enrollment.
+    for section in sections.iter().filter(|s| text(s, "kind") != Some("custom")) {
         if let (Some(data), Some(fields)) = (section.get("data").and_then(Value::as_object), terms.as_object_mut()) {
             for (key, value) in data {
                 fields.insert(key.clone(), value.clone());

@@ -1,0 +1,12 @@
+<page route="/hr/onboarding/start" title="Start onboarding" model="ob_run" menu="false" roles="ob_officer,ob_manager">
+  <view type="form" function="start_onboarding" submit="Start" success="Onboarding started" redirect="/hr/onboarding/runs">
+    <group title="Who and when" cols="2">
+      <field name="employee" label="Employee" fieldType="many2one" source="hr.list_employees" optionLabel="display_name" required="true"/>
+      <field name="start_date" label="First day" fieldType="date" help="Today when left empty."/>
+      <field name="template" label="Checklist template" fieldType="many2one" source="list_templates" optionLabel="name"
+             help="The best fit for their department and job when left empty."/>
+      <field name="owner" label="Owner" fieldType="many2one" source="hr.list_employees" optionLabel="display_name"
+             help="You when left empty."/>
+    </group>
+  </view>
+</page>

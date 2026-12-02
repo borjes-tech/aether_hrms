@@ -61,9 +61,12 @@ fn by_code(code: &str) -> Result<Option<Record>> {
 
 fn new_grade(input: Record) -> Result<Record> {
     require_hr()?;
-    let data = pick(&input, FIELDS);
+    let mut data = pick(&input, FIELDS);
+    if let Some(name) = text(&data, "name").map(str::to_string) {
+        data["code"] = json!(crate::common::new_code("grade", text(&data, "code"), &name)?);
+    }
     if text(&data, "code").is_none() || text(&data, "name").is_none() || data.get("rank").and_then(Value::as_i64).is_none() {
-        return Err(Error::msg("a grade needs a code, a name and a rank"));
+        return Err(Error::msg("a grade needs a name and a rank"));
     }
     check(&data)?;
     explain(db::create("grade", &data), "could not create the grade (the code may be taken)")

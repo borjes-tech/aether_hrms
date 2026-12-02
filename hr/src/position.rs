@@ -184,6 +184,7 @@ fn new_position(input: Record) -> Result<Record> {
         }
     }
     let mut data = pick(&input, EDITABLE);
+    data["code"] = json!(crate::common::new_code("position", text(&input, "code"), text(&input, "name").unwrap_or_default())?);
     // No department given: take the job's.
     if text(&data, "department").is_none() {
         let job = require("job", text(&data, "job").unwrap_or_default(), "job")?;
@@ -229,11 +230,12 @@ pub(crate) fn create_job_for_demo(input: Record) -> Result<Record> {
 
 fn change_position(input: Change) -> Result<Record> {
     let existing = require("position", &input.id, "position")?;
-    let data = pick(&input.fields, EDITABLE);
+    let mut data = pick(&input.fields, EDITABLE);
     if data.as_object().is_some_and(|fields| fields.is_empty()) {
         return Err(Error::msg("there is nothing to change"));
     }
     check(&data, Some(&existing))?;
+    crate::common::follow_name("position", &input.id, &mut data)?;
     let pay_changed = ["base_wage", "currency"].iter().any(|f| data.get(*f).is_some_and(|v| Some(v) != existing.get(*f)));
     if pay_changed || input.apply_to_holders {
         crate::common::require_pay_manager()?;
@@ -417,14 +419,18 @@ handler! {
         if text(&input, "name").is_none() {
             return Err(Error::msg("a job needs a name"));
         }
+        let mut input = input;
+        let code = crate::common::new_code("job", text(&input, "code"), text(&input, "name").unwrap_or_default())?;
+        input["code"] = json!(code);
         let data = crate::common::pick(&input, JOB_FIELDS);
         check_job(&data, None)?;
         explain(db::create("job", &data), "could not create the job")
     }
 
     fn update_job(input: Change) -> Record {
-        let data = crate::common::pick(&input.fields, JOB_FIELDS);
+        let mut data = crate::common::pick(&input.fields, JOB_FIELDS);
         check_job(&data, Some(&input.id))?;
+        crate::common::follow_name("job", &input.id, &mut data)?;
         // A new default grade must not break a reporting line that holds today.
         if let Some(grade) = data.get("grade") {
             let before = db::get::<Record>("job", &input.id)?;

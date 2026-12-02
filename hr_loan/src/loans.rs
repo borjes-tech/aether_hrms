@@ -103,6 +103,11 @@ struct Reverse {
 }
 
 #[derive(Deserialize)]
+struct Person {
+    employee: String,
+}
+
+#[derive(Deserialize)]
 struct Id {
     id: String,
 }
@@ -618,7 +623,11 @@ fn plan(input: Plan) -> Result<Value> {
 }
 
 fn report(input: Report) -> Result<Value> {
-    require_admin()?;
+    // A loan administrator, or payroll approving the run that took the money (it reports once per run).
+    let context = context::current()?;
+    if !is_admin()? && !context.has_role("hr_payroll.payroll_approver") && !context.has_role("hr_payroll.payroll_admin") {
+        return Err(Error::msg("only loan administrators and payroll approvers report payroll deductions"));
+    }
     let mut applied = Vec::new();
     for taken in input.items {
         if taken.amount.is_zero() {
@@ -827,6 +836,12 @@ handler! {
 
     fn loan_statement(input: Id) -> Value {
         statement(input)
+    }
+
+    /// One person's loans, for the tab on their employee page.
+    fn employee_loans(input: Person) -> Vec<Record> {
+        require_admin()?;
+        db::find("loan").filter("employee", input.employee.as_str()).order_by("-first_due").limit(200).all()
     }
 
     fn my_loans(_: Empty) -> Vec<Record> {

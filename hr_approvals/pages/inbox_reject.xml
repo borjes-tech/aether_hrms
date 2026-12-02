@@ -1,0 +1,8 @@
+<page route="/hr/approvals/reject" title="Reject an item" menu="false" roles="member">
+  <view type="form" function="reject_inbox_item" submit="Reject" success="Rejected" redirect="/hr/approvals">
+    <group title="Reject an item" cols="1">
+      <field name="id" label="Request" fieldType="many2one" source="approvals_inbox" optionLabel="label" required="true"/>
+      <field name="note" label="Reason" fieldType="textarea" required="true" help="The employee sees this."/>
+    </group>
+  </view>
+</page>

@@ -1,0 +1,30 @@
+[[term]]
+id = "opening"
+term = "Opening"
+aliases = ["Job opening", "Vacancy"]
+definition = "A hiring drive for free seats on a position, with a salary band."
+pages = ["/hr/recruitment"]
+manual = "index"
+
+[[term]]
+id = "application"
+term = "Application"
+definition = "One candidate for one [opening](#opening), moving through the pipeline stages."
+pages = ["/hr/recruitment"]
+see = ["opening"]
+manual = "index"
+
+[[term]]
+id = "blind_feedback"
+term = "Blind feedback"
+definition = "An interviewer sees the other panelists' ratings only after sending their own."
+pages = ["/hr/recruitment"]
+manual = "index"
+
+[[term]]
+id = "offer"
+term = "Offer"
+definition = "Terms proposed to a candidate. Approved by a second person and kept inside the band unless an exception is stated."
+pages = ["/hr/recruitment"]
+see = ["application"]
+manual = "index"

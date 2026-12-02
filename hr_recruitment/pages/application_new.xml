@@ -1,0 +1,14 @@
+<page route="/hr/recruitment/openings/{id}/apply" title="Add applicant" model="rec_application" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" function="add_application" submit="Add applicant" success="Applicant added" redirect="/hr/recruitment/openings/{id}">
+    <group title="The person" cols="2">
+      <field name="name" label="Full name" required="true"/>
+      <field name="email" label="Email" required="true"/>
+      <field name="phone" label="Phone" fieldType="phone"/>
+      <field name="source" label="Where they came from" fieldType="many2one" source="list_rec_sources" optionLabel="name"/>
+      <field name="expected_salary" label="Expected salary" fieldType="float"/>
+    </group>
+    <group title="Notes" cols="1">
+      <field name="notes" label="Notes" fieldType="textarea"/>
+    </group>
+  </view>
+</page>

@@ -1,0 +1,15 @@
+[[term]]
+id = "benefit_plan"
+term = "Benefit plan"
+aliases = ["Allowance"]
+definition = "A benefit with a yearly ceiling, paid by accrual, by claim or through payroll."
+pages = ["/hr/benefits"]
+manual = "index"
+
+[[term]]
+id = "ceiling"
+term = "Yearly ceiling"
+definition = "The most a [benefit plan](#benefit_plan) pays in a year. Claims past what is left are refused."
+pages = ["/hr/benefits", "/hr/benefits/claim"]
+see = ["benefit_plan"]
+manual = "index"

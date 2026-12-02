@@ -1,5 +1,5 @@
-<page route="/hr/leave/approvals" title="Leave to approve" model="leave_request" roles="leave_admin" icon="clipboard-list">
-  <view type="list" model="leave_request" source="leave_waiting_for_me">
+<page route="/hr/leave/approvals" title="Leave to approve" menu_when="is_leave_approver" menu_badge="leave_waiting_for_me" model="leave_request" icon="clipboard-list">
+  <view type="list" model="leave_request" source="leave_waiting_for_me" open="/hr/leave/requests/{id}" create="/hr/leave/reject" create_label="Reject a request">
     <columns>
       <column field="reference" label="Request"/>
       <column field="employee" label="Employee"/>
@@ -8,7 +8,7 @@
       <column field="days" label="Days"/>
     </columns>
     <actions>
-      <action name="approve" label="Approve" function="approve_leave"/>
+      <action name="approve" label="Approve" function="approve_leave" confirm="Approve this leave?"/>
     </actions>
     <empty title="Nothing waiting" description="No one on your team has asked for leave."/>
   </view>

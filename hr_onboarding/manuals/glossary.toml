@@ -1,0 +1,30 @@
+[[term]]
+id = "checklist"
+term = "Checklist"
+aliases = ["Onboarding run"]
+definition = "The tasks made from a template when someone joins or leaves, each with its own due date and assignee."
+pages = ["/hr/onboarding"]
+manual = "index"
+
+[[term]]
+id = "clearance"
+term = "Clearance"
+definition = "The stage of a departure where tasks, items to return and settlement lines must be cleared before it can close."
+pages = ["/hr/onboarding"]
+see = ["final_settlement"]
+manual = "index"
+
+[[term]]
+id = "final_settlement"
+term = "Final settlement"
+aliases = ["Full and final"]
+definition = "What is owed either way when someone leaves: open loans, assets held, leave paid out, gratuity."
+see = ["clearance"]
+manual = "index"
+
+[[term]]
+id = "waive"
+term = "Waive"
+definition = "Mark a task or item as not needed, with a reason, so it no longer blocks."
+pages = ["/hr/onboarding"]
+manual = "index"

@@ -1,4 +1,4 @@
-<page route="/hr/config/leave/approvers" title="Leave approvers" roles="hr_leave.leave_admin" icon="user-check" menu_group="Leave" sort="20">
+<page menu_when="has_hr_leave" route="/hr/config/leave/approvers" title="Leave approvers" roles="hr_leave.leave_admin" icon="user-check" menu_group="Leave" sort="20">
   <view type="list" source="list_leave_approvers" create="/hr/config/leave/approvers/new" create_label="Add">
     <columns>
       <column field="department" label="Department" fieldType="link" modelTarget="hr.department"/>

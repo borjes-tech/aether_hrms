@@ -34,7 +34,8 @@ fn explain(input: Id) -> Result<Value> {
         .ok_or_else(|| Error::msg("the structure of this payslip is gone"))?;
     let definition: Structure = serde_json::from_value(structure["definition"].clone()).map_err(|e| Error::msg(format!("structure: {e}")))?;
     let compiled = Compiled::new(&definition).map_err(|e| Error::msg(e.to_string()))?;
-    let variables: BTreeMap<String, Value> = stored_inputs.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+    // `loan_lines` is the record of which loans were repaid, not an input of the structure.
+    let variables: BTreeMap<String, Value> = stored_inputs.iter().filter(|(k, _)| k.as_str() != "loan_lines").map(|(k, v)| (k.clone(), v.clone())).collect();
     let again = compiled
         .run(&PayInput { employee_id: text(&slip, "employee").unwrap_or_default().to_string(), variables: variables.clone() }, true)
         .map_err(|e| Error::msg(e.to_string()))?;

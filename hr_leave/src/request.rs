@@ -465,6 +465,15 @@ fn search(input: Search) -> Result<Vec<Record>> {
 
 /// Requests waiting for the caller: those of the people who report to them, and (for a leave
 /// administrator) anything waiting for HR.
+fn approves_leave() -> Result<bool> {
+    if is_admin()? || !crate::approver::people_i_approve_for()?.is_empty() {
+        return Ok(true);
+    }
+    let Some(me) = my_employee()? else { return Ok(false) };
+    let reports: Vec<Record> = plugins::call("hr", "find_employees", &json!({ "manager": id_of(&me)?, "limit": 1 }))?;
+    Ok(!reports.is_empty())
+}
+
 fn waiting_for_me() -> Result<Vec<Record>> {
     let me = my_employee()?;
     let mut out: Vec<Record> = Vec::new();
@@ -742,6 +751,11 @@ handler! {
 
     fn leave_waiting_for_me(_: Empty) -> Vec<Record> {
         waiting_for_me()
+    }
+
+    /// Whether the caller decides anyone's leave (the "Leave to approve" menu entry's `menu_when`).
+    fn is_leave_approver(_: Empty) -> bool {
+        approves_leave()
     }
 
     fn who_is_away_between(input: Range) -> Vec<Value> {

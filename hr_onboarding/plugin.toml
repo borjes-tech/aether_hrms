@@ -17,7 +17,7 @@ See docs/design.md in this plugin (hr_onboarding/docs/design.md).
 """
 authors = [{ name = "Aether", email = "hello@aether.local" }]
 dependencies = ["hr", "party", "calendar", "hr_loan", "hr_assets", "hr_leave", "hr_compensation"]
-capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
+capabilities = ["db::query", "db::mutate", "events::emit", "events::subscribe", "plugins::call"]
 access_models = [
   { name = "ob_template", permissions = ["read", "write"] },
   { name = "ob_step", permissions = ["read", "write"] },
@@ -67,6 +67,17 @@ name = "departure_clearance_due"
 
 [[events]]
 name = "employee_departed"
+
+# A new hire gets the onboarding checklist that fits them, without anyone starting it.
+[[events]]
+name = "hr.employee_hired"
+direction = "listen"
+handler = "on_employee_hired"
+
+[[events]]
+name = "hr.employee_rehired"
+direction = "listen"
+handler = "on_employee_hired"
 
 # Move departures whose last day has come to clearance; announce tasks past their day.
 [[schedule]]

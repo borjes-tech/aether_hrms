@@ -1,0 +1,17 @@
+<page route="/hr/travel/approvals" title="Trips to approve" model="trv_trip" icon="check-check">
+  <view type="list" model="trv_trip" source="trips_waiting_for_me" create="/hr/travel/reject" create_label="Reject a trip">
+    <columns>
+      <column field="reference" label="Reference"/>
+      <column field="employee" label="Traveller"/>
+      <column field="destination" label="Destination"/>
+      <column field="start_date" label="From" fieldType="date"/>
+      <column field="end_date" label="To" fieldType="date"/>
+      <column field="estimate_total" label="Estimate"/>
+      <column field="state" label="State" fieldType="badge"/>
+    </columns>
+    <actions>
+      <action name="approve" label="Approve" function="approve_trip" confirm="Approve this trip?"/>
+    </actions>
+    <empty title="Nothing waiting" description="Trips sent to you for approval appear here."/>
+  </view>
+</page>

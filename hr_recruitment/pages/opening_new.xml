@@ -1,0 +1,22 @@
+<page route="/hr/recruitment/openings/new" title="New opening" model="rec_opening" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" function="create_opening" submit="Create opening" success="Opening created" redirect="/hr/recruitment">
+    <group title="The opening" cols="2">
+      <field name="title" label="Title" required="true"/>
+      <field name="position" label="Position" fieldType="many2one" source="hr.list_positions" optionLabel="name" required="true"
+             help="The seat being filled. It needs a free seat."/>
+      <field name="seats" label="Seats" fieldType="integer" required="true"/>
+      <field name="recruiter" label="Recruiter" fieldType="many2one" source="hr.list_employees" optionLabel="display_name"/>
+      <field name="opens_on" label="Opens on" fieldType="date"/>
+      <field name="closes_on" label="Closes on" fieldType="date"/>
+    </group>
+    <group title="Pay band" cols="3">
+      <field name="salary_min" label="From" fieldType="float"/>
+      <field name="salary_max" label="To" fieldType="float"/>
+      <field name="currency" label="Currency" help="Currency code, e.g. USD."/>
+    </group>
+    <group title="Interview panel and description" cols="1">
+      <field name="panel" label="Interviewers" fieldType="many2many" source="hr.list_employees" optionLabel="display_name"/>
+      <field name="description" label="Description" fieldType="textarea"/>
+    </group>
+  </view>
+</page>

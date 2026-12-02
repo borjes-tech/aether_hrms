@@ -1,0 +1,55 @@
+<page route="/hr/travel/trips/{id}" title="Trip" model="trv_trip" menu="false">
+  <view type="form" source="trip_record">
+    <header>
+      <button label="Add leg" href="/hr/travel/trips/{id}/leg"/>
+      <button label="Add cost" href="/hr/travel/trips/{id}/cost"/>
+      <button label="Send for approval" href="/hr/travel/trips/{id}/submit"/>
+      <button label="Ask for an advance" function="request_trip_advance" confirm="Ask for the policy's advance on this trip?"/>
+      <button label="Start expense report" function="open_trip_report"/>
+      <button label="Complete" function="complete_trip" confirm="Mark this trip completed?"/>
+      <button label="Cancel trip" href="/hr/travel/trips/{id}/cancel"/>
+    </header>
+    <statusbar field="state" options="draft, submitted, approved, completed"/>
+    <group title="Trip" cols="2">
+      <field name="reference" label="Reference" readonly="true"/>
+      <field name="destination" label="Destination" readonly="true"/>
+      <field name="purpose" label="Purpose" readonly="true"/>
+      <field name="policy" label="Policy" fieldType="many2one" readonly="true"/>
+      <field name="start_date" label="From" fieldType="date" readonly="true"/>
+      <field name="end_date" label="To" fieldType="date" readonly="true"/>
+    </group>
+    <group title="Estimate" cols="3">
+      <field name="per_diem_total" label="Daily allowance" readonly="true"/>
+      <field name="legs_total" label="Travel" readonly="true"/>
+      <field name="costs_total" label="Other costs" readonly="true"/>
+      <field name="lodging_excess" label="Lodging over the cap" readonly="true"/>
+      <field name="estimate_total" label="Total" readonly="true"/>
+      <field name="currency" label="Currency" readonly="true"/>
+    </group>
+  </view>
+  <view type="list" model="trv_leg" source="trip_legs">
+    <columns>
+      <column field="mode" label="By" fieldType="badge"/>
+      <column field="from_place" label="From"/>
+      <column field="to_place" label="To"/>
+      <column field="depart_on" label="Leaves" fieldType="date"/>
+      <column field="arrive_on" label="Arrives" fieldType="date"/>
+      <column field="cost" label="Cost"/>
+    </columns>
+    <actions>
+      <action name="remove" label="Remove" function="remove_trip_leg" confirm="Remove this leg?" danger="true"/>
+    </actions>
+    <empty title="No legs yet" description="Use Add leg for each part of the journey."/>
+  </view>
+  <view type="list" model="trv_cost" source="trip_costs">
+    <columns>
+      <column field="kind" label="Kind" fieldType="badge"/>
+      <column field="description" label="What"/>
+      <column field="amount" label="Amount"/>
+    </columns>
+    <actions>
+      <action name="remove" label="Remove" function="remove_trip_cost" confirm="Remove this cost?" danger="true"/>
+    </actions>
+    <empty title="No other costs" description="Lodging, registration, visa or insurance: use Add cost."/>
+  </view>
+</page>

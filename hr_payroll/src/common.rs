@@ -57,3 +57,62 @@ pub fn int(record: &Record, field: &str) -> i64 {
 pub fn money(text: &str) -> Result<Decimal> {
     Decimal::parse(text)?.with_scale(2)
 }
+
+/// A code made from a name (lower-case, as payroll codes are): letters, digits and `_` ("Human Resources" → `human_resources`). Codes are made, not typed.
+pub fn code_from(name: &str) -> String {
+    let mut code = String::new();
+    for c in name.chars() {
+        if c.is_ascii_alphanumeric() {
+            code.push(c.to_ascii_lowercase());
+        } else if !code.is_empty() && !code.ends_with('_') {
+            code.push('_');
+        }
+    }
+    code.truncate(30);
+    let code = code.trim_end_matches('_');
+    if code.is_empty() { "item".to_string() } else { code.to_string() }
+}
+
+/// The code for a new `model` row: the one given (imports, demo data, rule packs), else one made from
+/// `name`, with `_2`, `_3`… while that is taken.
+pub fn new_code(model: &str, given: Option<&str>, name: &str) -> Result<String> {
+    if let Some(code) = given.map(str::trim).filter(|c| !c.is_empty()) {
+        return Ok(code.to_string());
+    }
+    let base = code_from(name);
+    let mut code = base.clone();
+    let mut n = 1;
+    while db::count(model, aether_sdk::db::Filter::eq("code", code.as_str()))? > 0 {
+        n += 1;
+        code = format!("{base}_{n}");
+    }
+    Ok(code)
+}
+
+/// The company a run is for: the one asked for (it must exist), else the default company. `None` when there
+/// is no company to name, such as an organisation that has not set one up.
+pub fn run_company(given: Option<&str>) -> Result<Option<String>> {
+    if let Some(id) = given.map(str::trim).filter(|c| !c.is_empty()) {
+        let found: Option<Record> = plugins::call("company", "get_company", &json!({ "id": id }))?;
+        return match found {
+            Some(company) => Ok(Some(id_of(&company)?.to_string())),
+            None => Err(Error::msg("there is no such company")),
+        };
+    }
+    let default: Option<Record> = plugins::call("company", "get_default_company", &json!({})).ok().flatten();
+    default.map(|c| id_of(&c).map(str::to_string)).transpose()
+}
+
+/// Of these employees, the ones who belong to the company. People with no company of their own count as
+/// the default company's.
+pub fn only_company(ids: Vec<String>, company: &str) -> Result<Vec<String>> {
+    let key = |id: &str| id.rsplit(':').next().unwrap_or(id).to_string();
+    let default: Option<Record> = plugins::call("company", "get_default_company", &json!({})).ok().flatten();
+    let is_default = default.as_ref().and_then(|c| id_of(c).ok()).is_some_and(|d| key(d) == key(company));
+    let mut kept = Vec::new();
+    for chunk in ids.chunks(300) {
+        let belong: Vec<String> = plugins::call("hr", "employees_in_company", &json!({ "employees": chunk, "company": company, "is_default": is_default }))?;
+        kept.extend(chunk.iter().filter(|id| belong.iter().any(|b| key(b) == key(id))).cloned());
+    }
+    Ok(kept)
+}

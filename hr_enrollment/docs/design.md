@@ -13,7 +13,8 @@ HR starts an enrollment with a name, email and the job. The new hire fills in th
 | Model | Role |
 |---|---|
 | `enrollment` | The person, the proposed job terms, status, link expiry, SHA-256 of the link token, resulting employee |
-| `enrollment_section` | One per (enrollment, kind): `personal`, `emergency`, `identity`, `bank`, `acknowledgement`; JSON data, status, reviewer comment |
+| `enrollment_section` | One per (enrollment, kind): `personal`, `emergency`, `identity`, `bank`, `acknowledgement`, `custom`; JSON data, status, reviewer comment |
+| `enr_field` | HR's own questions (custom fields): question, answer type, choices, required, order, asked |
 | `enr_setting` | Site address used in invitation emails, link validity in days |
 
 ## Flow and states
@@ -31,14 +32,24 @@ HR starts an enrollment with a name, email and the job. The new hire fills in th
 
 ## Public surface
 
-`public_functions = enroll_get, enroll_submit`. Both need a valid token. The public page is `/enroll/{token}`. A honeypot field `website` is ignored by the page and discards a bot's submission. Public code touches only `enrollment` and `enrollment_section`.
+`public_functions = enroll_get, enroll_submit, enroll_policies, enroll_questions, enroll_answer`. Both need a valid token. The public page is `/enroll/{token}`. A honeypot field `website` is ignored by the page and discards a bot's submission. Public code touches only `enrollment` and `enrollment_section`.
+
+## Custom fields
+
+HR keeps questions of its own in `enr_field` (HR Configuration → Enrollment custom fields). When any are asked, the main
+form saves its sections but does not submit: it opens `/enroll/{token}/more`, a `<questionnaire>` drawn from the fields.
+`enroll_answer` checks the answers again on the server (`rules::check_answers`), stores them in the `custom` section as
+`[{ question, label, answer }]` (the label is copied, so renaming or deleting a field loses nothing), and only then submits
+the enrollment. With no fields asked, the main form submits as before. HR reads the answers on the enrollment's Custom
+fields tab and can send that section back. The employee record has no place for them, so they stay on the enrollment.
 
 ## Hire
 
-`approve_enrollment` merges the enrollment's job terms with every section's fields and calls `hr.hire_employee`. Section fields use HR's private-detail names, so `hr` stores them on `employee_private`. A hire hold or any HR check refuses with its own reason and the enrollment stays `submitted`.
+`approve_enrollment` merges the enrollment's job terms with every section's fields and calls `hr.hire_employee`. The `custom` section is left out. Section fields use HR's private-detail names, so `hr` stores them on `employee_private`. A hire hold or any HR check refuses with its own reason and the enrollment stays `submitted`.
 
 ## Not done yet
 
+- Custom answers are not copied to the employee and cannot be searched or reported on from there.
 - Required sections are fixed in code (`rules.rs`), not a per-employment-type template.
 - Attached documents stay on the enrollment (`files`); they are not copied to the employee.
 - Identity numbers use HR's passport and visa fields; `hr_documents` lists are not filled.
