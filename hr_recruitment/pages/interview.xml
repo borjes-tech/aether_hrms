@@ -1,0 +1,29 @@
+<page route="/hr/recruitment/interviews/{id}" title="Interview" model="rec_interview" menu="false">
+  <view type="form" source="get_interview">
+    <header>
+      <button label="Give feedback" href="/hr/recruitment/interviews/{id}/feedback"/>
+      <button label="Work out the outcome" function="evaluate_interview" confirm="Combine the panel's feedback into the outcome now?"/>
+      <button label="No-show" function="mark_no_show" confirm="The candidate did not come?"/>
+      <button label="Cancel interview" function="cancel_interview" confirm="Cancel this interview?"/>
+    </header>
+    <statusbar field="status" options="scheduled, held, cancelled, no_show"/>
+    <group title="Interview" cols="2">
+      <field name="application" label="Application" fieldType="many2one" readonly="true"/>
+      <field name="round" label="Round" fieldType="many2one" readonly="true"/>
+      <field name="starts_at" label="Starts" fieldType="datetime" readonly="true"/>
+      <field name="ends_at" label="Ends" fieldType="datetime" readonly="true"/>
+      <field name="location" label="Where" readonly="true"/>
+      <field name="outcome" label="Outcome" readonly="true"/>
+      <field name="mean_score" label="Average score" readonly="true"/>
+      <field name="summary" label="Summary" fieldType="textarea" colspan="2" readonly="true"/>
+    </group>
+  </view>
+  <view type="list" source="list_feedback">
+    <columns>
+      <column field="interviewer" label="Interviewer"/>
+      <column field="weighted" label="Score"/>
+      <column field="recommendation" label="Recommendation" fieldType="badge"/>
+    </columns>
+    <empty title="No feedback yet" description="Each interviewer uses Give feedback after the interview has started."/>
+  </view>
+</page>

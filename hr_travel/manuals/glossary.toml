@@ -1,0 +1,23 @@
+[[term]]
+id = "trip"
+term = "Trip"
+aliases = ["Travel request"]
+definition = "A business journey with legs and costs, approved before you travel."
+pages = ["/hr/travel"]
+manual = "index"
+
+[[term]]
+id = "per_diem"
+term = "Per diem"
+aliases = ["Daily allowance"]
+definition = "A fixed amount per day of travel, set by the travel policy."
+pages = ["/hr/travel"]
+manual = "index"
+
+[[term]]
+id = "leg"
+term = "Leg"
+definition = "One part of a [trip](#trip)'s journey, from one place to the next."
+pages = ["/hr/travel"]
+see = ["trip"]
+manual = "index"

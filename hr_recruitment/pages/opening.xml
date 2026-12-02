@@ -1,0 +1,31 @@
+<page route="/hr/recruitment/openings/{id}" title="Opening" model="rec_opening" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" source="get_opening" function="update_opening" submit="Save" success="Saved">
+    <header>
+      <button label="Publish" function="open_opening" confirm="Open this opening to applicants?"/>
+      <button label="Put on hold" function="hold_opening"/>
+      <button label="Add applicant" href="/hr/recruitment/openings/{id}/apply"/>
+      <button label="Close" href="/hr/recruitment/openings/{id}/close"/>
+    </header>
+    <statusbar field="status" options="draft, open, on_hold, closed, filled"/>
+    <group title="The opening" cols="2">
+      <field name="title" label="Title" required="true"/>
+      <field name="position" label="Position" fieldType="many2one" source="hr.list_positions" optionLabel="name" readonly="true"/>
+      <field name="seats" label="Seats" fieldType="integer"/>
+      <field name="seats_filled" label="Filled" fieldType="integer" readonly="true"/>
+      <field name="recruiter" label="Recruiter" fieldType="many2one" source="hr.list_employees" optionLabel="display_name"/>
+      <field name="closes_on" label="Closes on" fieldType="date"/>
+      <field name="salary_min" label="Pay from" fieldType="float"/>
+      <field name="salary_max" label="Pay to" fieldType="float"/>
+      <field name="description" label="Description" fieldType="textarea" colspan="2"/>
+    </group>
+  </view>
+  <view type="list" model="rec_application" source="opening_applications" open="/hr/recruitment/applications/{id}">
+    <columns>
+      <column field="candidate" label="Candidate"/>
+      <column field="stage" label="Stage" fieldType="badge"/>
+      <column field="status" label="Status" fieldType="badge"/>
+      <column field="stage_changed_on" label="In stage since" fieldType="date"/>
+    </columns>
+    <empty title="No applicants yet" description="Use Add applicant, or share the careers page once the opening is published."/>
+  </view>
+</page>

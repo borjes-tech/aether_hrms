@@ -1,3 +1,12 @@
 <page extends="/hr/employees/{id}" roles="documents_admin" title="Documents" params="employee={id}" sort="10">
-  <use component="documents_panel"/>
+  <!-- Identity documents, emergency contacts and bank accounts share one tab, to keep the employee page's tabs few. -->
+  <group title="Identity documents" cols="1">
+    <use component="documents_panel"/>
+  </group>
+  <group title="Emergency contacts" cols="1">
+    <use component="contacts_panel"/>
+  </group>
+  <group title="Bank accounts" cols="1">
+    <use component="bank_panel"/>
+  </group>
 </page>

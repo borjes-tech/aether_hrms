@@ -1,4 +1,22 @@
 <page route="/enroll/{token}/done" title="Thank you" public="true" menu="false" layout="bare">
-  <heading title="Thank you for submitting your details"
-           subtitle="You can close this page now. HR will contact you if they need more information."/>
+  <!-- The link is spent once the form is in, so nothing here is loaded from the enrollment. -->
+  <heading title="You're all set"
+           subtitle="Thank you for completing your enrollment. We're looking forward to having you on the team."/>
+
+  <empty title="Your details have been sent to HR"
+         description="There is nothing more you need to do on this page. You can close it now."/>
+
+  <group title="What happens next" cols="3">
+    <alert title="1. HR reviews your details"
+           description="Someone from HR checks your personal, bank and document details."/>
+    <alert title="2. We contact you if needed"
+           description="If something is missing or needs correcting, HR emails you a new link to update just those sections."/>
+    <alert title="3. You're ready for day one"
+           description="Once everything is approved, HR creates your employee record and you are ready to start."/>
+  </group>
+
+  <separator/>
+
+  <alert title="Need to change something?"
+         description="This link no longer works now that you have submitted. Contact HR and they will send you a new one."/>
 </page>

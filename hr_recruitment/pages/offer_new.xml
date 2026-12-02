@@ -1,0 +1,13 @@
+<page route="/hr/recruitment/applications/{id}/offer" title="Make offer" model="rec_offer" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" function="make_offer" submit="Create offer" success="Offer drafted" redirect="/hr/recruitment/offers">
+    <group title="Offer" cols="2">
+      <field name="start_date" label="Start date" fieldType="date" required="true"/>
+      <field name="valid_until" label="Valid until" fieldType="date"/>
+      <field name="salary" label="Salary" fieldType="float" required="true"/>
+      <field name="currency" label="Currency" help="Currency code; the opening's when left empty."/>
+      <field name="template" label="Template" fieldType="many2one" source="list_offer_templates" optionLabel="name"/>
+      <field name="override_reason" label="Outside the pay band because" help="Needed only when the salary is outside the opening's band."/>
+      <field name="terms" label="Terms" fieldType="textarea" colspan="2"/>
+    </group>
+  </view>
+</page>

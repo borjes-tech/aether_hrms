@@ -1,0 +1,30 @@
+<page route="/hr/onboarding/runs/{id}" title="Checklist" model="ob_run" menu="false" roles="ob_officer,ob_manager">
+  <view type="form" source="get_run">
+    <header>
+      <button label="Cancel checklist" href="/hr/onboarding/runs/{id}/cancel"/>
+    </header>
+    <statusbar field="status" options="pending, in_process, done"/>
+    <group title="Checklist" cols="2">
+      <field name="number" label="Number" readonly="true"/>
+      <field name="kind" label="Kind" readonly="true"/>
+      <field name="employee" label="Person" fieldType="many2one" readonly="true"/>
+      <field name="template" label="Template" fieldType="many2one" readonly="true"/>
+      <field name="anchor_date" label="Start / last day" fieldType="date" readonly="true"/>
+      <field name="owner" label="Owner" fieldType="many2one" readonly="true"/>
+    </group>
+  </view>
+  <view type="list" model="ob_task" source="list_run_tasks">
+    <columns>
+      <column field="name" label="Task"/>
+      <column field="assignee" label="Who"/>
+      <column field="due_end" label="Due" fieldType="date"/>
+      <column field="state" label="State" fieldType="badge"/>
+      <column field="done_on" label="Done on" fieldType="date"/>
+    </columns>
+    <actions>
+      <action name="done" label="Done" function="complete_task" confirm="Mark this task done?"/>
+      <action name="reopen" label="Reopen" function="reopen_task"/>
+    </actions>
+    <empty title="No tasks" description="The template had no steps for this person."/>
+  </view>
+</page>

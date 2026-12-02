@@ -3,9 +3,12 @@
     <search/>
     <columns>
       <column field="name" label="Task"/>
-      <column field="due_end" label="Due"/>
+      <column field="due_end" label="Due" fieldType="date"/>
       <column field="state" label="State" fieldType="badge"/>
     </columns>
+    <actions>
+      <action name="done" label="Done" function="complete_task" confirm="Mark this task done?"/>
+    </actions>
     <empty title="Nothing to do" description="Tasks from onboarding and offboarding checklists appear here."/>
   </view>
 </page>

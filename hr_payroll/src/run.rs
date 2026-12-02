@@ -47,6 +47,9 @@ struct NewRun {
     period_end: String,
     #[serde(default)]
     batch_size: Option<i64>,
+    /// The company the run pays; the default company when left out.
+    #[serde(default)]
+    company: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -113,12 +116,17 @@ fn create_run(input: NewRun) -> Result<Record> {
     require_clerk()?;
     let (start, end) = (parse_date(&input.period_start)?, parse_date(&input.period_end)?);
     check_period(start, end)?;
-    crate::library::check_run_period(start, end)?;
+    let company = crate::common::run_company(input.company.as_deref())?;
+    crate::library::check_run_period(start, end, company.as_deref())?;
     let batch = input.batch_size.unwrap_or_else(|| if calc::kernel_calculates() { DEFAULT_KERNEL_BATCH } else { DEFAULT_BATCH });
     if !(MIN_BATCH..=MAX_BATCH).contains(&batch) {
         return Err(Error::msg(format!("a batch is {MIN_BATCH} to {MAX_BATCH} people: one call has a fixed budget of work")));
     }
-    let same = db::count("pay_run", Filter::eq("period_start", format_date(start)).and(Filter::eq("period_end", format_date(end))).and(Filter::ne("status", "cancelled")))?;
+    let mut same_run = Filter::eq("period_start", format_date(start)).and(Filter::eq("period_end", format_date(end))).and(Filter::ne("status", "cancelled"));
+    if let Some(company) = &company {
+        same_run = same_run.and(Filter::eq("company", company.as_str()));
+    }
+    let same = db::count("pay_run", same_run)?;
     if same > 0 {
         return Err(Error::msg("there is already a run for this period: cancel it first, or change its inputs and recalculate"));
     }
@@ -126,6 +134,9 @@ fn create_run(input: NewRun) -> Result<Record> {
         "number": aether_sdk::records::next_number("payrun", "PR-", 5)?, "name": input.name, "period_start": format_date(start), "period_end": format_date(end),
         "status": "draft", "batch_size": batch, "attempt": 0,
     });
+    if let Some(company) = &company {
+        data["company"] = json!(company);
+    }
     if let Some(who) = actor()? {
         data["created_by"] = json!(who);
     }
@@ -172,11 +183,14 @@ fn current(run_id: &str, attempt: i64) -> Result<Option<Record>> {
 fn plan_job(plan: Plan) -> Result<Value> {
     let Some(run) = current(&plan.run, plan.attempt)? else { return Ok(json!({ "stale": true })) };
     let (start, end) = dates(&run)?;
-    let mut filter = Filter::lte("valid_from", format_date(end));
+    // Paged by employee alone, so the employee index serves each page. A `valid_from <= end` filter would be chosen
+    // over it (every assignment often starts on the same day) and make each page read the whole table; an
+    // assignment that starts after the period is dropped by `overlaps_period` below.
+    let mut find = db::find::<Record>("pay_assignment");
     if let Some(after) = &plan.after {
-        filter = filter.and(Filter::gt("employee", after.as_str()));
+        find = find.matching(Filter::gt("employee", after.as_str()));
     }
-    let rows: Vec<Record> = db::find("pay_assignment").matching(filter).order_by("employee").limit(PAGE as u32).all()?;
+    let rows: Vec<Record> = find.order_by("employee").limit(PAGE as u32).all()?;
     let fetched: Vec<String> = rows.iter().filter_map(|r| text(r, "employee").map(str::to_string)).collect();
     let mut keys = Vec::new();
     for row in &rows {
@@ -190,6 +204,10 @@ fn plan_job(plan: Plan) -> Result<Value> {
     if let Some(only) = run.get("only_employees").and_then(Value::as_array).filter(|a| !a.is_empty()) {
         let wanted: Vec<&str> = only.iter().filter_map(Value::as_str).collect();
         ids.retain(|id| wanted.iter().any(|w| w == id || w.ends_with(id.as_str()) || id.ends_with(*w)));
+    }
+    // A run pays one company's people.
+    if let Some(company) = text(&run, "company") {
+        ids = crate::common::only_company(ids, company)?;
     }
     let group = text(&run, "group").unwrap_or_default().to_string();
     let batch_size = int(&run, "batch_size").max(MIN_BATCH) as usize;
@@ -262,7 +280,7 @@ fn batch_job(chunk: Chunk<String>) -> Result<Value> {
     let (start, end) = dates(&run)?;
     let ids = chunk.items.clone();
 
-    let assignments: Vec<Record> = db::find("pay_assignment").matching(Filter::one_of("employee", ids.clone()).and(Filter::lte("valid_from", format_date(end)))).limit(1000).all()?;
+    let assignments: Vec<Record> = db::find("pay_assignment").matching(Filter::one_of("employee", ids.clone())).limit(1000).all()?; // not filtered by date here: see `plan_job`; `pick_assignment` drops later ones
     let snapshot: Value = plugins::call("hr", "employment_snapshot", &json!({ "employees": ids, "on": format_date(end) }))?;
     let run_inputs: Vec<Record> = db::find("pay_input").filter("run", shared.run.as_str()).matching(Filter::one_of("employee", ids.clone())).limit(1000).all()?;
 
@@ -297,6 +315,12 @@ fn batch_job(chunk: Chunk<String>) -> Result<Value> {
         plugins::call("hr_compensation", "payroll_adjustments", &json!({ "employees": ids, "from": format_date(start), "to": format_date(end) }))?
     } else {
         Value::Null
+    };
+    // Staff loan repayments: a structure that declares `loan_deduction` gets what hr_loan plans (when installed).
+    let loans = if wants("loan_deduction") && plugins::available("hr_loan")? {
+        crate::loans::planned(&run, &ids, &snapshot, end)?
+    } else {
+        BTreeMap::new()
     };
     let periods_per_year = crate::setup::periods_per_year()?;
     let pay_suspended = crate::setup::pays_suspended()?;
@@ -375,6 +399,7 @@ fn batch_job(chunk: Chunk<String>) -> Result<Value> {
         }
         put("unpaid_leave_days", number(leave[id.as_str()]["unpaid_days"].as_str().unwrap_or("0"))?);
         put("overtime_hours", number(&hours_of(attendance[id.as_str()]["overtime_minutes"].as_i64().unwrap_or(0))?.to_string())?);
+        put("loan_deduction", number(loans.get(id.as_str()).map_or("0", |l| l.total.as_str()))?);
         for declared_name in declared.iter().filter(|name| name.starts_with("adj_")) {
             // No adjustment of that code for this person this period is zero, never missing.
             let amount = adjustments[id.as_str()][*declared_name].as_str().unwrap_or("0");
@@ -399,6 +424,10 @@ fn batch_job(chunk: Chunk<String>) -> Result<Value> {
             Outcome::Done(slip) => {
                 let record = &structures[&person.structure];
                 let code = text(record, "currency").unwrap_or_default().to_string();
+                let mut inputs = json!(person.variables);
+                if let Some(taken) = loans.get(person.id.as_str()) {
+                    inputs["loan_lines"] = taken.lines.clone();
+                }
                 let (gross, deductions, net, employer, shortfall) = (money(&slip.gross)?, money(&slip.deductions)?, money(&slip.net)?, money(&slip.employer_cost)?, money(&slip.shortfall)?);
                 totals.calculated += 1;
                 totals.gross = totals.gross + gross;
@@ -414,7 +443,7 @@ fn batch_job(chunk: Chunk<String>) -> Result<Value> {
                         // One amount per component of the structure, in its order, as one string (see rules::lines_text).
                         "lines": slip.lines,
                         // What the structure was given, kept so the payslip can be explained line by line later.
-                        "inputs": person.variables,
+                        "inputs": inputs,
                     }),
                 ));
             }
@@ -599,6 +628,10 @@ fn approve(input: Id) -> Result<Record> {
     let today = format_date(today_date()?);
     // A correction run is paid and booked as the difference to the run it corrects, never in full.
     let difference = crate::correction::net_difference(&input.id)?;
+    // Loan repayments are booked before the run counts as approved; booking them again is harmless.
+    if difference.is_none() && plugins::available("hr_loan")? {
+        crate::loans::report(&input.id, &run)?;
+    }
     let mut changes = json!({ "status": "approved", "approved_by": who, "approved_on": today });
     if let Some(net) = &difference {
         changes["net_difference"] = json!(net);

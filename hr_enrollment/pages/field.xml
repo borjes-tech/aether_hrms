@@ -1,0 +1,16 @@
+<page route="/hr/enrollments/fields/{id}" title="Custom field" menu="false" roles="hr.hr_user,hr.hr_manager">
+  <view type="form" source="get_enrollment_field" function="update_enrollment_field" submit="Save" success="Saved">
+    <header>
+      <button label="Delete" function="delete_enrollment_field" confirm="Delete this field? New hires will no longer be asked it. Answers already given are kept." danger="true" redirect="/hr/enrollments/fields"/>
+    </header>
+    <group title="Field" cols="2">
+      <field name="label" label="Question" required="true" colspan="2"/>
+      <field name="kind" label="Answer type" fieldType="selection" options="text, long, choice, dropdown, multi, yes_no, number, date" required="true"/>
+      <field name="position" label="Order" fieldType="integer"/>
+      <field name="options" label="Choices" colspan="2" showWhen="kind=choice,kind=dropdown,kind=multi" help="Separated by commas, for example: Bachelor, Master, Doctorate"/>
+      <field name="help" label="Help for the new hire" colspan="2"/>
+      <field name="required" label="Required" fieldType="boolean"/>
+      <field name="is_active" label="Asked of new hires" fieldType="boolean"/>
+    </group>
+  </view>
+</page>

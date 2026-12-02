@@ -1,0 +1,14 @@
+[[term]]
+id = "referral"
+term = "Referral"
+definition = "A person you recommend for a job. Once accepted, it becomes a recruitment application."
+pages = ["/hr/referrals", "/hr/referrals/new"]
+manual = "index"
+
+[[term]]
+id = "referral_bonus"
+term = "Referral bonus"
+definition = "Paid once with your salary after the person you referred has stayed for the waiting time. Forfeited if they leave earlier."
+pages = ["/hr/referrals"]
+see = ["referral"]
+manual = "index"

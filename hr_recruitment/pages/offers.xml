@@ -1,0 +1,14 @@
+<page route="/hr/recruitment/offers" title="Offers" model="rec_offer" menu_group="Recruitment" icon="file-signature" sort="40" roles="recruiter,recruit_manager">
+  <view type="list" model="rec_offer" source="list_offers" open="/hr/recruitment/offers/{id}">
+    <filter field="status" label="Status" options="Draft=draft,Approved=approved,Sent=sent,Accepted=accepted,Declined=declined,Expired=expired,Withdrawn=withdrawn"/>
+    <columns>
+      <column field="application" label="Application"/>
+      <column field="position" label="Position"/>
+      <column field="salary" label="Salary"/>
+      <column field="start_date" label="Starts" fieldType="date"/>
+      <column field="valid_until" label="Valid until" fieldType="date"/>
+      <column field="status" label="Status" fieldType="badge"/>
+    </columns>
+    <empty title="No offers" description="Use Make offer on an application."/>
+  </view>
+</page>

@@ -1,7 +1,6 @@
 <page route="/hr/config/payroll/tax-slabs/new" title="New tax slab" menu="false" roles="hr_payroll.payroll_admin">
   <view type="form" function="create_tax_slab_simple" submit="Create" success="Slab created" redirect="/hr/config/payroll/tax-slabs">
     <group title="Slab" cols="2">
-      <field name="code" label="Code" required="true"/>
       <field name="name" label="Name" required="true"/>
       <field name="currency" label="Currency" required="true"/>
       <field name="regime" label="Regime"/>

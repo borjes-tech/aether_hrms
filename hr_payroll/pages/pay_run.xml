@@ -18,6 +18,7 @@
       <field name="name" label="Name" readonly="true"/>
       <field name="period_start" label="From" fieldType="date" readonly="true"/>
       <field name="period_end" label="To" fieldType="date" readonly="true"/>
+      <field name="company" label="Company" readonly="true"/>
       <field name="failure" label="Why it failed" readonly="true" colspan="2"/>
       <field name="correction_reason" label="Correction reason" fieldType="text" readonly="true" colspan="2"/>
     </group>

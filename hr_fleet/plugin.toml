@@ -9,7 +9,7 @@ One person holds a vehicle at a time: assigning it ends the previous assignment 
 """
 authors = [{ name = "Aether", email = "hello@aether.local" }]
 dependencies = ["hr"]
-capabilities = ["db::query", "db::mutate", "plugins::call"]
+capabilities = ["db::query", "db::mutate", "plugins::call", "events::subscribe"]
 access_models = [
   { name = "flt_vehicle", permissions = ["read", "write"] },
   { name = "flt_assignment", permissions = ["read", "write"] },
@@ -35,3 +35,9 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "hrms"
+
+# A leaver's vehicle assignments end on their last day.
+[[events]]
+name = "hr.employee_status_changed"
+direction = "listen"
+handler = "on_employee_status_changed"

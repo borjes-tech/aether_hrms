@@ -1,0 +1,24 @@
+[[term]]
+id = "staffing_plan"
+term = "Staffing plan"
+aliases = ["Workforce plan"]
+definition = "Headcount and budget per position for a period."
+pages = ["/hr/workforce"]
+manual = "index"
+
+[[term]]
+id = "requisition"
+term = "Requisition"
+aliases = ["Hiring request"]
+definition = "A request for seats on a position, approved by someone other than the requester. It can open a recruitment opening."
+pages = ["/hr/workforce"]
+see = ["staffing_plan"]
+manual = "index"
+
+[[term]]
+id = "unplanned"
+term = "Unplanned"
+definition = "A [requisition](#requisition) dated outside every [staffing plan](#staffing_plan)."
+pages = ["/hr/workforce"]
+see = ["requisition"]
+manual = "index"

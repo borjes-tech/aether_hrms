@@ -4,6 +4,7 @@
       <field name="name" label="Name" required="true"/>
       <field name="start_date" label="From" fieldType="date" required="true"/>
       <field name="end_date" label="To" fieldType="date" required="true"/>
+      <field name="company" label="Company" fieldType="many2one" source="company.list_companies" optionLabel="name" entity="companies" help="Leave empty for a period that applies to every company."/>
     </group>
   </view>
 </page>

@@ -171,6 +171,64 @@ fn create_party_for_hire(input: &Hire) -> Result<(String, Record)> {
 }
 
 /// Keep avatar data URLs bounded so a hire form cannot dump megabytes into the row.
+/// The name of the row a link points at, or nothing when the link is empty or the row is gone.
+fn linked_name(row: &Record, field: &str, model: &str, name: &str) -> Option<String> {
+    let id = text(row, field).filter(|v| !v.is_empty())?;
+    let linked = db::get::<Record>(model, id).ok()??;
+    text(&linked, name).or_else(|| text(&linked, "name")).map(str::to_string)
+}
+
+/// The header of the employee page: who this is, at a glance.
+fn profile(input: Id) -> Result<Value> {
+    let row = require("employee", &input.id, "employee")?;
+    let job = linked_name(&row, "job", "job", "name");
+    let department = linked_name(&row, "department", "department", "name");
+    let subtitle = [job.as_deref(), department.as_deref()].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+    let label = |value: &str| {
+        let mut words = value.replace('_', " ");
+        if let Some(first) = words.get_mut(..1) {
+            first.make_ascii_uppercase();
+        }
+        words
+    };
+    let status = text(&row, "status").unwrap_or("active");
+    let tone = match status {
+        "active" => "default",
+        "terminated" | "suspended" => "destructive",
+        _ => "secondary",
+    };
+    let mut badges = vec![json!({ "label": label(status), "tone": tone })];
+    if let Some(kind) = text(&row, "employment_type").filter(|v| !v.is_empty()) {
+        badges.push(json!({ "label": label(kind), "tone": "outline" }));
+    }
+    let manager = text(&row, "manager").filter(|v| !v.is_empty()).and_then(|id| db::get::<Record>("employee", id).ok().flatten());
+    let joined = text(&row, "hire_date").and_then(|d| parse_date(d).ok()).map(|d| d.format("%-d %b %Y").to_string());
+    let email = text(&row, "work_email");
+    let items = json!([
+        { "label": "Employee no.", "value": text(&row, "employee_no") },
+        { "label": "Reports to", "icon": "user", "value": manager.as_ref().and_then(|m| text(m, "display_name")),
+          "href": manager.as_ref().and_then(|m| text(m, "id")).map(|id| format!("/hr/employees/{}", id.rsplit(':').next().unwrap_or(id))) },
+        { "label": "Email", "icon": "mail", "value": email, "href": email.map(|e| format!("mailto:{e}")) },
+        { "label": "Phone", "value": text(&row, "work_phone") },
+        { "label": "Location", "icon": "map-pin", "value": linked_name(&row, "work_location", "work_location", "name") },
+        { "label": "Joined", "icon": "calendar", "value": joined },
+    ]);
+    Ok(json!({
+        "title": text(&row, "display_name"),
+        "subtitle": subtitle,
+        // An uploaded file (`{ key, … }`) or an older data URL; the page loads either.
+        "image": row.get("image").cloned().unwrap_or(Value::Null),
+        "badges": badges,
+        "items": items,
+    }))
+}
+
+/// `Some(new)` when the form sent `field` and it differs from the saved value; the inner `None` means it was emptied.
+fn changed_text(sent: &Record, existing: &Record, field: &str) -> Option<Option<String>> {
+    let new = sent.get(field)?.as_str().map(str::trim).filter(|v| !v.is_empty());
+    (new != text(existing, field).map(str::trim).filter(|v| !v.is_empty())).then(|| new.map(str::to_string))
+}
+
 fn check_image(fields: &Record) -> Result<()> {
     let Some(image) = text(fields, "image").map(str::trim).filter(|s| !s.is_empty()) else {
         return Ok(());
@@ -189,6 +247,7 @@ fn hire(input: Hire) -> Result<Record> {
     if let Some(company) = text(&input.fields, "company") {
         require("company", company, "company")?;
     }
+    crate::department::check_same_company(text(&input.fields, "company"), text(&input.fields, "department"))?;
     check_image(&input.fields)?;
 
     let start = match text(&input.fields, "hire_date") {
@@ -302,7 +361,16 @@ fn change(input: Change) -> Result<Record> {
     //  - placement (department, job, position, manager, type, location): the employment history,
     //    from today, only where the value actually differs,
     //  - private details: the private record.
-    let identity = pick(&input.fields, IDENTITY);
+    let mut identity = pick(&input.fields, IDENTITY);
+    // Name and employee number: the form sends them back unchanged most of the time, so only a real change counts.
+    let renamed = changed_text(&input.fields, &existing, "display_name");
+    if let Some(number) = changed_text(&input.fields, &existing, "employee_no") {
+        let number = number.ok_or_else(|| Error::msg("the employee number cannot be empty"))?;
+        if db::find::<Record>("employee").filter("employee_no", number.as_str()).first()?.is_some() {
+            return Err(Error::msg(format!("the employee number {number} is already used")));
+        }
+        identity["employee_no"] = json!(number);
+    }
     let mut placement = serde_json::Map::new();
     if let Some(sent) = input.fields.as_object() {
         for field in employment::PLACEMENT_FIELDS {
@@ -368,11 +436,17 @@ fn change(input: Change) -> Result<Record> {
     let private = crate::people::private_part(&input.fields);
     let nothing = |value: &Value| value.as_object().is_none_or(|fields| fields.is_empty());
 
-    if nothing(&identity) && placement.is_empty() && nothing(&private) {
+    if nothing(&identity) && placement.is_empty() && nothing(&private) && renamed.is_none() {
         return Ok(existing);
     }
     if let Some(company) = text(&identity, "company") {
         require("company", company, "company")?;
+    }
+    if identity.get("company").is_some() || identity.get("department").is_some() {
+        crate::department::check_same_company(
+            text(&identity, "company").or_else(|| text(&existing, "company")),
+            text(&identity, "department").or_else(|| text(&existing, "department")),
+        )?;
     }
     if let Some(country) = text(&identity, "work_phone_country").map(str::trim).filter(|s| !s.is_empty()) {
         let _: Record = plugins::call("country", "get_country", &json!({ "id": country }))
@@ -384,6 +458,13 @@ fn change(input: Change) -> Result<Record> {
         None,
     )?;
 
+    // The name lives on the person's directory entry; the employee row keeps a copy of what it shows.
+    if let Some(name) = renamed {
+        let name = name.ok_or_else(|| Error::msg("the name cannot be empty"))?;
+        let party = text(&existing, "party").ok_or_else(|| Error::msg("this employee has no directory entry to rename"))?;
+        let updated: Record = plugins::call("party", "update_party", &json!({ "id": party, "name": name }))?;
+        identity["display_name"] = updated.get("display_name").cloned().unwrap_or(json!(name));
+    }
     if !nothing(&identity) {
         explain(db::update::<Record>("employee", id_of(&existing)?, &identity), "could not change the employee")?
             .ok_or_else(|| Error::msg("the employee is gone"))?;
@@ -754,6 +835,11 @@ handler! {
         db::find("employee").filter("party", input.id.as_str()).first()
     }
 
+    /// The header of the employee page.
+    fn employee_profile(input: Id) -> Value {
+        profile(input)
+    }
+
     fn get_employee(input: Id) -> Option<Record> {
         let Some(mut row) = db::get::<Record>("employee", &input.id)? else { return Ok(None) };
         // The page passes the bare key; links and filters want the full record id.
@@ -835,6 +921,11 @@ handler! {
         link_account(LinkUser { employee: input.employee, user })
     }
 
+    /// Whether to offer the plain New employee form (its `menu_when`): only when no add-on that hires is installed.
+    fn hire_form_needed(_: Empty) -> bool {
+        Ok(!plugins::available("hr_enrollment")? && !plugins::available("hr_recruitment")?)
+    }
+
     /// The caller's own employee record; none when the caller is not an employee.
     fn my_employee(_: Empty) -> Option<Record> {
         acting_employee()
@@ -850,5 +941,19 @@ handler! {
         let Some(me) = acting_employee()? else { return Ok(Vec::new()) };
         let team: Vec<Record> = db::tree("employee", "manager", id_of(&me)?).walk(Walk::Down).all()?;
         Ok(team.iter().filter_map(|e| text(e, "id").map(str::to_string)).collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn changed_text_sees_only_real_changes() {
+        let saved = json!({ "employee_no": "E-1" });
+        assert_eq!(changed_text(&json!({}), &saved, "employee_no"), None);
+        assert_eq!(changed_text(&json!({ "employee_no": " E-1 " }), &saved, "employee_no"), None);
+        assert_eq!(changed_text(&json!({ "employee_no": "E-2" }), &saved, "employee_no"), Some(Some("E-2".into())));
+        assert_eq!(changed_text(&json!({ "employee_no": "" }), &saved, "employee_no"), Some(None));
     }
 }

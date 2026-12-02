@@ -1,0 +1,58 @@
+[[term]]
+id = "employee"
+term = "Employee"
+aliases = ["Staff member"]
+definition = "A person who works for the organisation. Created only through an approved enrollment or an accepted offer, never typed in directly."
+pages = ["/hr/employees", "/hr/employees/{id}"]
+see = ["employment"]
+manual = "employees"
+
+[[term]]
+id = "employment"
+term = "Employment row"
+aliases = ["Employment terms"]
+definition = "A dated set of terms for an [employee](#employee): job, department, manager, wage, calendar and contract. A change adds a new row from a date; older rows stay as history."
+pages = ["/hr/employees/{id}"]
+see = ["employee"]
+manual = "employees"
+
+[[term]]
+id = "position"
+term = "Position"
+aliases = ["Seat"]
+definition = "A seat for a job in a department, with a **headcount**. Free seats are what recruitment and requisitions may fill."
+pages = ["/hr/positions", "/hr/positions/{id}"]
+see = ["vacancy", "job"]
+manual = "organisation"
+
+[[term]]
+id = "vacancy"
+term = "Vacancy"
+definition = "A free seat on a [position](#position): its headcount minus the people holding it."
+pages = ["/hr/positions", "/hr/positions/{id}"]
+see = ["position"]
+manual = "organisation"
+
+[[term]]
+id = "job"
+term = "Job"
+aliases = ["Designation", "Job title"]
+definition = "A job title such as *Accountant*. [Positions](#position) are seats for a job."
+pages = ["/hr/jobs", "/hr/jobs/{id}"]
+see = ["position"]
+manual = "organisation"
+
+[[term]]
+id = "hire_hold"
+term = "Hire hold"
+definition = "A block another app places on hiring someone until a step is done. While it is in place the hire is refused with its reason."
+see = ["employee"]
+manual = "employees"
+
+[[term]]
+id = "turnover"
+term = "Turnover"
+aliases = ["Attrition"]
+definition = "Leavers in a period compared with the average headcount over that period."
+pages = ["/hr/overview", "/hr/reports/turnover"]
+manual = "reports"

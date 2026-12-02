@@ -224,6 +224,16 @@
       "label": "%net_difference%",
       "type": "string",
       "max_length": 40
+    },
+    {
+      "id": "fld_jbsxfdged3s3upwg7an6",
+      "name": "company",
+      "label": "%company%",
+      "type": "link",
+      "target": "company.company",
+      "target_id": "mdl_d7q6tyyshp",
+      "index": "plain",
+      "help": "The company this belongs to. Only its people are paid in a run."
     }
   ],
   "view": {

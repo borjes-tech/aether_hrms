@@ -46,6 +46,9 @@ fn page_job(page: Page) -> Result<Value> {
     let number = text(&run, "number").unwrap_or("payroll").to_string();
     let period = format!("{} to {}", text(&run, "period_start").unwrap_or(""), text(&run, "period_end").unwrap_or(""));
     let correction = text(&run, "correction_of").is_some();
+    // The organization's `domain` makes the link absolute; without it the button opens the bare path.
+    let base = aether_sdk::settings::get_text("domain")?.map(|d| d.trim().trim_end_matches('/').to_string()).unwrap_or_default();
+    let link = format!("{base}/hr/my-payslips");
     let (mut sent, mut no_address, mut failed) = (0, 0, 0);
     for slip in &rows {
         let who = text(slip, "employee").unwrap_or_default();
@@ -60,7 +63,17 @@ fn page_job(page: Page) -> Result<Value> {
             "Hello {name},\n\n{}\n\nOpen it under My payslips (/hr/my-payslips) to see each line and how it was worked out.\n\nReference: {number}\n",
             if correction { "A correction was made to your pay for this period." } else { "Your payslip for this period is ready." }
         );
-        match communication::email([address]).subject(&subject).text(&body).send() {
+        let lead = if correction { "A correction was made to your pay for this period." } else { "Your payslip for this period is ready." };
+        let html = format!(
+            r#"<p>Hello {},</p>
+<p>{lead}</p>
+<p><a class="button" href="{}">Open my payslips</a></p>
+<p style="font-size:13px;color:#666666;">You will see each line and how it was worked out. Reference: {}</p>"#,
+            escape(name),
+            escape(&link),
+            escape(&number)
+        );
+        match communication::email([address]).subject(&subject).text(&body).html(&html).send() {
             Ok(_) => sent += 1,
             Err(_) => failed += 1,
         }
@@ -75,6 +88,10 @@ fn page_job(page: Page) -> Result<Value> {
         }
     }
     Ok(json!({ "sent": sent, "no_address": no_address, "failed": failed, "more": rows.len() as u32 == PAGE }))
+}
+
+fn escape(value: &str) -> String {
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
 handler! {

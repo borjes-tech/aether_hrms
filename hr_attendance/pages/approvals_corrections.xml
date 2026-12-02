@@ -1,5 +1,5 @@
 <page route="/hr/attendance/approvals/corrections" title="Corrections to approve" icon="clipboard-check" menu_group="Approvals" sort="10">
-  <view type="list" source="corrections_waiting_for_me">
+  <view type="list" source="corrections_waiting_for_me" create="/hr/attendance/approvals/corrections/reject" create_label="Reject a correction">
     <columns>
       <column field="employee" label="Employee"/>
       <column field="work_date" label="Date" fieldType="date"/>

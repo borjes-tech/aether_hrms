@@ -38,7 +38,8 @@ struct Range {
 
 #[derive(Deserialize)]
 struct Project {
-    code: String,
+    #[serde(default)]
+    code: Option<String>,
     name: String,
     #[serde(default)]
     cost_per_hour: Option<String>,
@@ -46,10 +47,11 @@ struct Project {
 
 fn new_project(input: Project) -> Result<Record> {
     require_admin()?;
-    if input.code.trim().is_empty() || input.name.trim().is_empty() {
-        return Err(Error::msg("a project needs a code and a name"));
+    if input.name.trim().is_empty() {
+        return Err(Error::msg("a project needs a name"));
     }
-    let mut data = json!({ "code": input.code.trim(), "name": input.name.trim(), "is_active": true });
+    let code = crate::common::new_code("ts_project", input.code.as_deref(), input.name.trim())?;
+    let mut data = json!({ "code": code, "name": input.name.trim(), "is_active": true });
     if let Some(c) = input.cost_per_hour.filter(|c| !c.is_empty()) {
         let d = Decimal::parse(&c).map_err(|_| Error::msg("cost per hour is a number"))?.with_scale(2)?;
         if d.is_negative() {

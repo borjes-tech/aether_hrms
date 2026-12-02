@@ -1,0 +1,8 @@
+<page route="/hr/workforce/plans/{id}/line" title="Add line" model="wf_plan_line" menu="false">
+  <view type="form" function="add_plan_line" submit="Add line" success="Line added" redirect="/hr/workforce/plans/{id}">
+    <field name="position" label="Position" fieldType="many2one" source="hr.list_positions" optionLabel="name" required="true"/>
+    <field name="planned_hires" label="Hires" fieldType="integer" required="true"/>
+    <field name="cost_per_hire" label="Cost per hire" fieldType="float"/>
+    <field name="notes" label="Notes"/>
+  </view>
+</page>

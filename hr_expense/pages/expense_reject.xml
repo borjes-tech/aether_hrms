@@ -1,0 +1,8 @@
+<page route="/hr/expenses/reject" title="Reject an expense report" menu="false" model="expense_report">
+  <view type="form" function="reject_report" submit="Reject" success="Rejected" redirect="/hr/expenses/approvals">
+    <group title="Reject an expense report" cols="1">
+      <field name="id" label="Report" fieldType="many2one" source="reports_waiting_for_me" optionLabel="number" required="true"/>
+      <field name="note" label="Reason" fieldType="textarea" required="true" help="The employee sees this."/>
+    </group>
+  </view>
+</page>

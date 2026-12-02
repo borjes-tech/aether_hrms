@@ -1,0 +1,13 @@
+<page route="/hr/enrollments/fields/new" title="New custom field" menu="false" roles="hr.hr_user,hr.hr_manager">
+  <view type="form" function="create_enrollment_field" submit="Create" success="Created" redirect="/hr/enrollments/fields">
+    <group title="Field" cols="2">
+      <field name="label" label="Question" required="true" colspan="2"/>
+      <field name="kind" label="Answer type" fieldType="selection" options="text, long, choice, dropdown, multi, yes_no, number, date" required="true"/>
+      <field name="position" label="Order" fieldType="integer"/>
+      <field name="options" label="Choices" colspan="2" showWhen="kind=choice,kind=dropdown,kind=multi" help="Separated by commas, for example: Bachelor, Master, Doctorate"/>
+      <field name="help" label="Help for the new hire" colspan="2"/>
+      <field name="required" label="Required" fieldType="boolean"/>
+      <field name="is_active" label="Asked of new hires" fieldType="boolean"/>
+    </group>
+  </view>
+</page>

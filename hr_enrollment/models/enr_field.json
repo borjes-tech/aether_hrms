@@ -1,0 +1,76 @@
+{
+  "model_id": "mdl_jafpaxcb2mcialvon37u",
+  "name": "enr_field",
+  "label": "Enrollment custom field",
+  "plural_label": "Enrollment custom fields",
+  "icon": "list-plus",
+  "title_field": "label",
+  "fields": [
+    {
+      "id": "fld_nugaorvgsq7bdbdfdr6f",
+      "name": "label",
+      "label": "Question",
+      "type": "string",
+      "max_length": 200,
+      "required": true
+    },
+    {
+      "id": "fld_i6ena7njkem4w53qssdh",
+      "name": "kind",
+      "label": "Answer type",
+      "type": "select",
+      "options": [
+        { "id": "opt_xsjcshnrj2z6m6csxnxz", "value": "text" },
+        { "id": "opt_npr5n25m7sl24yca2rul", "value": "long" },
+        { "id": "opt_jgn555f2dob6ppcgt5wm", "value": "choice" },
+        { "id": "opt_23pzbnabikblujss5fpe", "value": "dropdown" },
+        { "id": "opt_kf43xslz2bxnzc64bgy6", "value": "multi" },
+        { "id": "opt_ednt3zv4sdhfedjqqt5h", "value": "yes_no" },
+        { "id": "opt_ds7oibuivxmxguhcg6hy", "value": "number" },
+        { "id": "opt_fo47puipa5guycqtxzss", "value": "date" }
+      ],
+      "default": "text",
+      "required": true
+    },
+    {
+      "id": "fld_7enk3gwhqvsgxyvpm6nj",
+      "name": "options",
+      "label": "Choices",
+      "type": "string",
+      "max_length": 2000,
+      "help": "For choice, dropdown and multi: the choices, separated by commas."
+    },
+    {
+      "id": "fld_qpkbretabmvxzt7sykcr",
+      "name": "help",
+      "label": "Help",
+      "type": "string",
+      "max_length": 500
+    },
+    {
+      "id": "fld_mqsp5biguueeui3iyesk",
+      "name": "required",
+      "label": "Required",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "fld_7xfqwe25bpbff2odufqc",
+      "name": "position",
+      "label": "Order",
+      "type": "int",
+      "default": 10,
+      "help": "Questions are asked from the lowest number to the highest."
+    },
+    {
+      "id": "fld_thtbsjsruotpkoyc3iqb",
+      "name": "is_active",
+      "label": "Asked",
+      "type": "bool",
+      "default": true
+    }
+  ],
+  "view": {
+    "list": ["label", "kind", "required", "position", "is_active"]
+  }
+}

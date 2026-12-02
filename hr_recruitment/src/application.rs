@@ -39,6 +39,22 @@ pub(crate) struct Apply {
 }
 
 #[derive(Deserialize)]
+struct AddForm {
+    /// The opening.
+    id: String,
+    name: String,
+    email: String,
+    #[serde(default)]
+    phone: Option<String>,
+    #[serde(default)]
+    source: Option<String>,
+    #[serde(default)]
+    expected_salary: Option<Decimal>,
+    #[serde(default)]
+    notes: Option<String>,
+}
+
+#[derive(Deserialize)]
 struct Move {
     id: String,
     stage: String,
@@ -273,5 +289,31 @@ handler! {
 
     fn list_applications(input: Option<Search>) -> Vec<Record> {
         list(input.unwrap_or_default())
+    }
+
+    /// The "Add applicant" form on an opening's page: the opening is the page's `id`, the person is typed in.
+    fn add_application(input: AddForm) -> Record {
+        // The form picks a source record; applications keep the source's name.
+        let source = match input.source.as_deref().filter(|s| !s.is_empty()) {
+            Some(id) => match db::get::<Record>("rec_source", id)? {
+                Some(row) => text(&row, "name").map(str::to_string),
+                None => Some(id.to_string()),
+            },
+            None => None,
+        };
+        apply(Apply {
+            opening: input.id,
+            candidate: None,
+            person: Some(Person { name: input.name, email: input.email, phone: input.phone }),
+            source,
+            referrer: None,
+            expected_salary: input.expected_salary,
+            notes: input.notes,
+        })
+    }
+
+    /// The applications to one opening (its page passes the opening as `id`).
+    fn opening_applications(input: Id) -> Vec<Record> {
+        list(Search { opening: Some(input.id), ..Search::default() })
     }
 }

@@ -1,0 +1,14 @@
+<page route="/hr/recruitment/interviews" title="Interviews" model="rec_interview" menu_group="Recruitment" icon="calendar-clock" sort="30">
+  <view type="list" model="rec_interview" source="list_interviews" open="/hr/recruitment/interviews/{id}">
+    <filter field="status" label="Status" options="Scheduled=scheduled,Held=held,Cancelled=cancelled,No-show=no_show"/>
+    <columns>
+      <column field="application" label="Application"/>
+      <column field="round" label="Round"/>
+      <column field="starts_at" label="When" fieldType="datetime"/>
+      <column field="location" label="Where"/>
+      <column field="status" label="Status" fieldType="badge"/>
+      <column field="outcome" label="Outcome" fieldType="badge"/>
+    </columns>
+    <empty title="No interviews" description="Interviews you schedule, or sit on the panel of, appear here."/>
+  </view>
+</page>

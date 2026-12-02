@@ -2,7 +2,7 @@
   <view type="form" source="get_leave_type" function="update_leave_type" submit="Save" success="Saved">
     <group title="Overview" cols="2">
       <field name="name" label="Name" required="true"/>
-      <field name="code" label="Code"/>
+      <field name="code" label="Code" readonly="true" help="Made from the name when the record was created."/>
       <field name="validation" label="Who must approve" fieldType="selection"
                options="none, manager, hr, both"/>
       <field name="annual_days" label="Annual days" fieldType="float"/>

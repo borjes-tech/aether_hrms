@@ -1,0 +1,12 @@
+<page route="/hr/config/payroll/structures/{id}/new-version" title="New version of a salary structure" menu="false" roles="hr_payroll.payroll_admin">
+  <view type="form" source="get_structure_for_version" function="create_structure_version" submit="Save as new version" success="New version saved" redirect="/hr/config/payroll/structures">
+    <group title="Version" cols="2">
+      <field name="code" label="Code" readonly="true"/>
+      <field name="version" label="Version" required="true" help="A code and version can be saved once: pick a number not used yet."/>
+      <field name="name" label="Name" required="true" colspan="2"/>
+    </group>
+    <group title="Definition" cols="1">
+      <field name="definition" label="Definition (JSON)" fieldType="text" required="true" help="Starts as the current definition, rule pack components included. The old version stays as it is, so payslips already made can still be explained."/>
+    </group>
+  </view>
+</page>

@@ -1,0 +1,31 @@
+[[term]]
+id = "loan_product"
+term = "Loan product"
+definition = "A kind of staff loan with its limits, interest rate and method, length and the share of pay that may go to repayments."
+pages = ["/hr/loans/new"]
+manual = "index"
+
+[[term]]
+id = "instalment"
+term = "Instalment"
+aliases = ["EMI"]
+definition = "One scheduled repayment of a loan, usually taken from pay."
+pages = ["/hr/loans"]
+manual = "index"
+
+[[term]]
+id = "foreclosure"
+term = "Early closure"
+aliases = ["Foreclosure"]
+definition = "Paying a loan off before its end. No interest is charged on [instalments](#instalment) not yet due."
+pages = ["/hr/loans"]
+see = ["instalment"]
+manual = "index"
+
+[[term]]
+id = "hire_purchase"
+term = "Hire purchase"
+definition = "A loan that buys a company asset. You hold it during the loan and own it after the last [instalment](#instalment)."
+pages = ["/hr/loans/new"]
+see = ["instalment"]
+manual = "index"

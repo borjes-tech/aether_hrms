@@ -96,3 +96,9 @@ version = "0.1"
 [plugin.meta]
 kind = "addon"
 workspace = "hrms"
+
+# A leaver's insurance cover and dependants' cover end on their last day.
+[[events]]
+name = "hr.employee_status_changed"
+direction = "listen"
+handler = "on_employee_status_changed"

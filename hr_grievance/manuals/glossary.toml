@@ -1,0 +1,22 @@
+[[term]]
+id = "grievance"
+term = "Grievance"
+aliases = ["Complaint", "Concern"]
+definition = "A concern raised in confidence about something at work, handled as a case with an investigator and a decision."
+pages = ["/hr/grievances", "/hr/grievances/new"]
+manual = "index"
+
+[[term]]
+id = "investigator"
+term = "Investigator"
+definition = "The person who looks into a case. Never a party to it, nor in a direct reporting line with one."
+pages = ["/hr/grievances"]
+manual = "index"
+
+[[term]]
+id = "appeal"
+term = "Appeal"
+definition = "One request, within 14 days of the decision, to have the case looked at again by a new [investigator](#investigator)."
+pages = ["/hr/grievances"]
+see = ["investigator"]
+manual = "index"

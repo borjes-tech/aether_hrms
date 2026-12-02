@@ -1,0 +1,22 @@
+[[term]]
+id = "career_change"
+term = "Career change"
+aliases = ["Promotion", "Transfer"]
+definition = "A requested move (promotion, demotion, transfer, grade or pay change) that applies from a date once someone else approves it."
+pages = ["/hr/career", "/hr/career/changes/{id}"]
+manual = "index"
+
+[[term]]
+id = "grade"
+term = "Grade"
+aliases = ["Band", "Level"]
+definition = "A step on the grade ladder, with a wage band a wage must stay inside."
+pages = ["/hr/career/changes/{id}"]
+manual = "index"
+
+[[term]]
+id = "letter_template"
+term = "Letter template"
+definition = "A letter with placeholders filled from the person's record. A missing value refuses the letter."
+pages = ["/hr/career/letters/new"]
+manual = "letters"

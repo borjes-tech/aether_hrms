@@ -1,0 +1,22 @@
+<page route="/hr/expenses/approvals" title="Reports to approve" model="expense_report" icon="check-check">
+  <modal name="flagged" title="Approve a flagged report" label="Approve a flagged report">
+    <view type="form" function="approve_report" submit="Approve" success="Approved">
+      <field name="id" label="Report" fieldType="many2one" source="reports_waiting_for_me" optionLabel="number" required="true"/>
+      <field name="acknowledge" label="I have looked at the duplicate and over-limit lines" fieldType="boolean" required="true"/>
+      <field name="note" label="Note" fieldType="textarea"/>
+    </view>
+  </modal>
+  <view type="list" model="expense_report" source="reports_waiting_for_me" create="/hr/expenses/reject" create_label="Reject a report">
+    <columns>
+      <column field="number" label="Report"/>
+      <column field="employee" label="Employee"/>
+      <column field="purpose" label="Purpose"/>
+      <column field="claimed_total" label="Claimed"/>
+      <column field="submitted_on" label="Sent" fieldType="date"/>
+    </columns>
+    <actions>
+      <action name="approve" label="Approve" function="approve_report" confirm="Approve this report in full?"/>
+    </actions>
+    <empty title="Nothing waiting" description="Expense reports sent to you for approval appear here."/>
+  </view>
+</page>

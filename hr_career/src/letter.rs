@@ -70,7 +70,10 @@ fn check_template(data: &Record) -> Result<()> {
 
 fn new_template(input: Record) -> Result<Record> {
     require_admin()?;
-    let data = pick(&input, FIELDS);
+    let mut data = pick(&input, FIELDS);
+    if let Some(name) = text(&data, "name").map(str::to_string) {
+        data["code"] = json!(crate::common::new_code("career_letter_template", text(&data, "code"), &name)?);
+    }
     check_template(&data)?;
     db::create("career_letter_template", &data).map_err(|e| e.or("could not create the template (the code may be taken)"))
 }

@@ -1,0 +1,31 @@
+[[term]]
+id = "cycle"
+term = "Appraisal cycle"
+aliases = ["Review cycle"]
+definition = "A review period moving through phases: goals, self review, manager review, calibration, published."
+pages = ["/hr/performance"]
+see = ["calibration"]
+manual = "index"
+
+[[term]]
+id = "calibration"
+term = "Calibration"
+definition = "HR compares ratings across teams before results are published and may adjust them."
+pages = ["/hr/performance", "/hr/performance/appraisals"]
+see = ["cycle"]
+manual = "index"
+
+[[term]]
+id = "kra"
+term = "Key result area"
+aliases = ["KRA"]
+definition = "A broad area a role is responsible for. Goals and templates pick from the active list."
+pages = ["/hr/performance/kras", "/hr/performance/kras/new", "/hr/performance/kras/{id}"]
+manual = "kras"
+
+[[term]]
+id = "shared_note"
+term = "Shared feedback"
+definition = "A feedback note the person may read. They never see who wrote it."
+pages = ["/hr/performance/feedback", "/hr/performance/feedback/new"]
+manual = "feedback"

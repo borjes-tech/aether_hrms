@@ -1,0 +1,8 @@
+<page route="/hr/attendance/approvals/corrections/reject" title="Reject a correction" menu="false" model="att_correction">
+  <view type="form" function="reject_correction" submit="Reject" success="Rejected" redirect="/hr/attendance/approvals/corrections">
+    <group title="Reject a correction" cols="1">
+      <field name="id" label="Correction" fieldType="many2one" source="corrections_waiting_for_me" optionLabel="reference" required="true"/>
+      <field name="note" label="Reason" fieldType="textarea" required="true" help="The employee sees this."/>
+    </group>
+  </view>
+</page>

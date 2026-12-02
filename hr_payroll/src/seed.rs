@@ -13,7 +13,7 @@ use aether_sdk::prelude::*;
 
 use crate::common::{require_admin, text};
 
-const BUNDLE: &[u8] = include_bytes!("../assets/rule_packs.zip");
+pub(crate) const BUNDLE: &[u8] = include_bytes!("../assets/rule_packs.zip");
 
 fn u16_at(b: &[u8], at: usize) -> Result<usize> {
     b.get(at..at + 2).map(|s| u16::from_le_bytes([s[0], s[1]]) as usize).ok_or_else(|| Error::msg("the rule pack archive is cut short"))
@@ -59,10 +59,15 @@ pub(crate) fn unzip_stored(bytes: &[u8]) -> Result<BTreeMap<String, String>> {
     Ok(files)
 }
 
+/// Most packs stored in one call: each is parsed and run against its own tests, and a call has a fixed fuel
+/// budget (a fresh install of 34 ran out at about 30). The rest are queued as another call.
+const PER_CALL: usize = 15;
+
 /// Load every shipped pack that is not there yet. Safe to run again.
 fn seed() -> Result<Value> {
     let files = unzip_stored(BUNDLE)?;
     let (mut added, mut kept, mut failed) = (Vec::new(), Vec::new(), Vec::new());
+    let mut more = false;
     for (name, expression) in files.iter().filter(|(n, _)| n.ends_with(".cel")) {
         let meta = format!("{}.json", name.trim_end_matches(".cel"));
         let Some(description) = files.get(&meta) else {
@@ -81,12 +86,19 @@ fn seed() -> Result<Value> {
             kept.push(id);
             continue;
         }
+        if added.len() + failed.len() >= PER_CALL {
+            more = true;
+            break;
+        }
         match crate::setup::store_pack(parsed, expression.clone()) {
             Ok(row) => added.push(text(&row, "pack_id").unwrap_or(&id).to_string()),
             Err(e) => failed.push(json!({ "pack": id, "error": e.to_string() })),
         }
     }
-    Ok(json!({ "added": added, "already_there": kept.len(), "failed": failed }))
+    if more {
+        scheduler::enqueue("seed_rule_packs").payload(&json!({})).queue("payroll").send()?;
+    }
+    Ok(json!({ "added": added, "already_there": kept.len(), "failed": failed, "more_queued": more }))
 }
 
 #[cfg(test)]

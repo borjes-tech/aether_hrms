@@ -1,4 +1,4 @@
-<page route="/hr/config/payroll/banks" title="Banks" menu_group="Payroll" icon="banknote" sort="45" roles="hr_documents.documents_admin,hr.hr_manager">
+<page menu_when="has_hr_documents" route="/hr/config/payroll/banks" title="Banks" menu_group="Payroll" icon="banknote" sort="45" roles="hr_documents.documents_admin,hr.hr_manager">
   <view type="list" source="list_all_banks" open="/hr/config/payroll/banks/{id}" create="/hr/config/payroll/banks/new" create_label="New">
     <columns>
       <column field="name" label="Bank"/>

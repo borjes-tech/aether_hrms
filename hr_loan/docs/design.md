@@ -21,7 +21,7 @@ Loan products, requests with full schedules, append-only money ledger, capped pa
 ## Design
 
 - Request checked against product; schedule materialised at once. Approver ≠ borrower; disburser ≠ approver and ≠ borrower.
-- Money moves only as ledger entries. Payroll asks `payroll_loan_plan` (capped by available pay) then reports what it took once per run. Foreclosure quote charges no interest on not-yet-due instalments. Undo = reversal entry, never edit.
+- Money moves only as ledger entries. Payroll asks `payroll_loan_plan` (capped by available pay) then reports what it took once per run, when the run is approved; loan administrators and payroll approvers may report, and payroll's calls read and book through the `via:hr_payroll` grants in `rules/`. Foreclosure quote charges no interest on not-yet-due instalments. Undo = reversal entry, never edit.
 - Nightly marks overdue instalments. `leaver_loan_balance` feeds offboarding settlement.
 
 ## Hire purchase

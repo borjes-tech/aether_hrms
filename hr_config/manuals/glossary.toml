@@ -1,0 +1,58 @@
+[[term]]
+id = "work_location"
+term = "Work location"
+aliases = ["Branch", "Site"]
+definition = "A site with an address and time zone that people and departments name."
+pages = ["/hr/config/locations"]
+manual = "organisation"
+
+[[term]]
+id = "cost_centre"
+term = "Cost centre"
+aliases = ["Cost center"]
+definition = "A label on people and departments to report costs by."
+pages = ["/hr/config/cost-centres"]
+manual = "organisation"
+
+[[term]]
+id = "employee_number_rule"
+term = "Employee number rule"
+definition = "A pattern such as `EMP-{number:5}` that makes new hires' numbers. The most specific active rule wins."
+pages = ["/hr/config/numbering", "/hr/config/numbering/new"]
+manual = "organisation"
+
+[[term]]
+id = "leave_period"
+term = "Leave period"
+definition = "Named dates used to grant leave to many people at once."
+pages = ["/hr/config/leave/periods"]
+manual = "leave"
+
+[[term]]
+id = "rotation"
+term = "Rotation"
+definition = "A schedule that moves people through shifts step by step."
+pages = ["/hr/config/attendance/rotations"]
+manual = "attendance"
+
+[[term]]
+id = "tax_slab"
+term = "Tax slab"
+aliases = ["Tax band", "Tax bracket"]
+definition = "A yearly band of income and its rate, with a standard deduction."
+pages = ["/hr/config/payroll/tax-slabs"]
+manual = "payroll"
+
+[[term]]
+id = "rule_pack"
+term = "Rule pack"
+definition = "Ready-made tax and contribution rules for a country, loaded into payroll."
+pages = ["/hr/config/payroll/rule-packs"]
+manual = "payroll"
+
+[[term]]
+id = "notice_shortfall"
+term = "Notice shortfall"
+definition = "Days of notice missing between the departure date and the person's notice period."
+pages = ["/hr/config/departures/waive"]
+manual = "departures"

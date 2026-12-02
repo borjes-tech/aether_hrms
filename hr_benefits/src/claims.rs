@@ -245,6 +245,25 @@ fn end_enrolment(input: Id) -> Result<Record> {
     db::update("bnf_enrolment", &input.id, &json!({ "state": "ended", "end_date": format_date(today_date()?) }))?.ok_or_else(|| Error::msg("the enrolment is gone"))
 }
 
+/// hr ended someone's employment: their benefit enrolments end on their last day. Only active ones are
+/// touched, so a repeated delivery changes nothing.
+fn on_left(received: aether_sdk::events::Received) -> Result<Value> {
+    if !matches!(received.payload["to"].as_str(), Some("resigned" | "terminated" | "retired" | "deceased")) {
+        return Ok(json!({ "ended": 0 }));
+    }
+    let Some(person) = received.payload["employee"].as_str() else { return Ok(json!({ "ended": 0 })) };
+    let last = match received.payload["date"].as_str() {
+        Some(day) => day.to_string(),
+        None => format_date(today_date()?),
+    };
+    let mut n = 0;
+    for row in db::find::<Record>("bnf_enrolment").filter("employee", person).filter("state", "active").limit(100).all()? {
+        db::update::<Record>("bnf_enrolment", id_of(&row)?, &json!({ "state": "ended", "end_date": last }))?;
+        n += 1;
+    }
+    Ok(json!({ "ended": n }))
+}
+
 fn claim(input: ClaimIn) -> Result<Record> {
     let me = my_employee()?.ok_or_else(|| Error::msg("you are not an employee"))?;
     let me_id = id_of(&me)?.to_string();
@@ -472,6 +491,11 @@ handler! {
 
     fn end_benefit_enrolment(input: Id) -> Record {
         end_enrolment(input)
+    }
+
+    /// Listener for `hr.employee_status_changed`: a leaver's benefits end on their last day.
+    fn on_employee_status_changed(received: aether_sdk::events::Received) -> Value {
+        on_left(received)
     }
 
     fn claim_benefit(input: ClaimIn) -> Record {

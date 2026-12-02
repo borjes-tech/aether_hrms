@@ -4,6 +4,7 @@
       <field name="name" label="Name" required="true"/>
       <field name="period_start" label="Period start" fieldType="date" required="true"/>
       <field name="period_end" label="Period end" fieldType="date" required="true"/>
+      <field name="company" label="Company" fieldType="many2one" source="company.list_companies" optionLabel="name" entity="companies" help="Only this company's people are paid. Left empty, the default company."/>
     </group>
   </view>
 </page>

@@ -1,0 +1,37 @@
+[[term]]
+id = "pay_run"
+term = "Pay run"
+aliases = ["Payroll run"]
+definition = "The payslips of a period, calculated together, approved by a second person, then paid."
+pages = ["/hr/payroll", "/hr/payroll/{id}"]
+manual = "index"
+
+[[term]]
+id = "salary_structure"
+term = "Salary structure"
+definition = "The list of earnings and deductions and how each is worked out. Never changed in place: a new version is a new structure."
+pages = ["/hr/payroll/{id}", "/hr/my-payslips/{id}"]
+see = ["component"]
+manual = "index"
+
+[[term]]
+id = "component"
+term = "Salary component"
+definition = "One earning, deduction, employer contribution or information line in a [salary structure](#salary_structure)."
+pages = ["/hr/my-payslips/{id}"]
+see = ["salary_structure"]
+manual = "my_payslips"
+
+[[term]]
+id = "pro_rata"
+term = "Pro rata"
+definition = "Scaled by days worked over days in the period, for someone who joined or left mid-period."
+pages = ["/hr/my-payslips/{id}"]
+manual = "my_payslips"
+
+[[term]]
+id = "exemption"
+term = "Tax exemption"
+definition = "An amount you declare, with proof, that lowers taxable pay once payroll verifies it."
+pages = ["/hr/my-exemptions", "/hr/my-exemptions/new"]
+manual = "my_payslips"

@@ -1,4 +1,4 @@
-<page route="/hr/enrollments/policies/{id}" title="Policy" menu="false" roles="hr_user,hr_manager">
+<page route="/hr/enrollments/policies/{id}" title="Policy" menu="false" roles="hr.hr_user,hr.hr_manager">
   <view type="form" source="get_enrollment_policy" function="update_enrollment_policy" submit="Save" success="Saved">
     <header>
       <button label="Delete" function="delete_enrollment_policy" confirm="Delete this policy? New hires will no longer see it." danger="true" redirect="/hr/enrollments/policies"/>

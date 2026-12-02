@@ -1,4 +1,4 @@
-<page route="/hr/enrollments/policies/new" title="New policy" menu="false" roles="hr_user,hr_manager">
+<page route="/hr/enrollments/policies/new" title="New policy" menu="false" roles="hr.hr_user,hr.hr_manager">
   <view type="form" function="create_enrollment_policy" submit="Create" success="Created" redirect="/hr/enrollments/policies">
     <group title="Policy" cols="2">
       <field name="title" label="Title" required="true" colspan="2"/>

@@ -1,0 +1,11 @@
+<page route="/hr/workforce/request" title="Ask to hire" model="wf_requisition" menu="false">
+  <view type="form" function="request_requisition" submit="Send request" success="Requisition sent" redirect="/hr/workforce">
+    <group title="Who is needed" cols="2">
+      <field name="position" label="Position" fieldType="many2one" source="hr.list_positions" optionLabel="name" required="true"/>
+      <field name="seats" label="How many" fieldType="integer" required="true"/>
+      <field name="reason" label="Why" fieldType="selection" options="Growth=growth, Replacement=replacement, Temporary=temporary" required="true"/>
+      <field name="needed_by" label="Needed by" fieldType="date"/>
+      <field name="details" label="Details" fieldType="textarea" colspan="2"/>
+    </group>
+  </view>
+</page>

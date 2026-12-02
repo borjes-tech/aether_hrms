@@ -32,3 +32,68 @@ pub fn require_pay_manager() -> Result<()> {
         Err(Error::msg("only an HR manager can change pay"))
     }
 }
+
+/// A code made from a name, abbreviated and lower case: initials of the words ("Quality Assurance" → `qa`),
+/// or the first three letters of a single word ("Finance" → `fin`). Codes are made, not typed.
+pub fn code_from(name: &str) -> String {
+    let words: Vec<&str> = name.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let code: String = match words.as_slice() {
+        [] => String::new(),
+        [one] => one.chars().take(3).collect(),
+        many => many.iter().filter_map(|w| w.chars().next()).take(6).collect(),
+    };
+    if code.is_empty() { "item".to_string() } else { code.to_ascii_lowercase() }
+}
+
+/// The code for a new `model` row: the one given (imports, demo data, rule packs), else one made from
+/// `name`, with `2`, `3`… added while that is taken.
+pub fn new_code(model: &str, given: Option<&str>, name: &str) -> Result<String> {
+    code_for(model, given, name, None)
+}
+
+/// The code for an existing row `own` whose name changed: made from the new name, never clashing with other rows.
+pub fn renewed_code(model: &str, own: &str, name: &str) -> Result<String> {
+    code_for(model, None, name, Some(own))
+}
+
+fn code_for(model: &str, given: Option<&str>, name: &str, own: Option<&str>) -> Result<String> {
+    if let Some(code) = given.map(str::trim).filter(|c| !c.is_empty()) {
+        return Ok(code.to_string());
+    }
+    let base = code_from(name);
+    let mut code = base.clone();
+    let mut n = 1;
+    loop {
+        let taken = db::find::<Record>(model).filter("code", code.as_str()).first()?;
+        let mine = taken.as_ref().zip(own).is_some_and(|(row, own)| text(row, "id").is_some_and(|id| id.rsplit(':').next() == own.rsplit(':').next()));
+        if taken.is_none() || mine {
+            return Ok(code);
+        }
+        n += 1;
+        code = format!("{base}{n}");
+    }
+}
+
+/// On a change that renames a row, give it the code its new name makes (unless the change sets a code itself).
+pub fn follow_name(model: &str, id: &str, data: &mut Record) -> Result<()> {
+    if text(data, "code").is_none() {
+        if let Some(name) = text(data, "name").map(str::to_string) {
+            data["code"] = json!(renewed_code(model, id, &name)?);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod code_tests {
+    use super::code_from;
+
+    #[test]
+    fn codes_are_made_from_names() {
+        assert_eq!(code_from("Human Resources"), "hr");
+        assert_eq!(code_from("Quality Assurance"), "qa");
+        assert_eq!(code_from("Finance"), "fin");
+        assert_eq!(code_from("  R&D -- Lab 2 "), "rdl2");
+        assert_eq!(code_from("€€€"), "item");
+    }
+}

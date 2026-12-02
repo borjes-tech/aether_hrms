@@ -1,4 +1,4 @@
-<page route="/hr/config/attendance/overtime" title="Overtime rules" menu_group="Attendance" icon="timer" sort="30" roles="hr_attendance.att_admin">
+<page menu_when="has_hr_attendance" route="/hr/config/attendance/overtime" title="Overtime rules" menu_group="Attendance" icon="timer" sort="30" roles="hr_attendance.att_admin">
   <view type="list" source="list_overtime_rules">
     <columns>
       <column field="name" label="Rule"/>

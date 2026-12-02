@@ -1,0 +1,14 @@
+<page route="/hr/recruitment/applications/{id}/interview" title="Schedule interview" model="rec_interview" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" function="schedule_for_application" submit="Schedule" success="Interview scheduled" redirect="/hr/recruitment/applications/{id}">
+    <group title="Interview" cols="2">
+      <field name="round" label="Round" fieldType="many2one" source="list_rounds" optionLabel="name" required="true"/>
+      <field name="location" label="Where" help="A room or a meeting link."/>
+      <field name="starts_at" label="Starts" fieldType="datetime" required="true"/>
+      <field name="ends_at" label="Ends" fieldType="datetime" required="true"/>
+    </group>
+    <group title="Panel" cols="1">
+      <field name="panel" label="Interviewers" fieldType="many2many" source="hr.list_employees" optionLabel="display_name"
+             help="Leave empty to use the opening's panel or the round's pool."/>
+    </group>
+  </view>
+</page>

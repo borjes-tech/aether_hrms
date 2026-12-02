@@ -1,0 +1,8 @@
+<page route="/hr/leave/reject" title="Reject a leave request" menu="false" model="leave_request">
+  <view type="form" function="reject_leave" submit="Reject" success="Rejected" redirect="/hr/leave/approvals">
+    <group title="Reject a leave request" cols="1">
+      <field name="id" label="Request" fieldType="many2one" source="leave_waiting_for_me" optionLabel="reference" required="true"/>
+      <field name="note" label="Reason" fieldType="textarea" required="true" help="The employee sees this."/>
+    </group>
+  </view>
+</page>

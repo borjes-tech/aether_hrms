@@ -1,0 +1,6 @@
+<page route="/hr/recruitment/applications/{id}/reject" title="Reject application" model="rec_application" menu="false" roles="recruiter,recruit_manager">
+  <view type="form" function="reject_application" submit="Reject" success="Rejected" redirect="/hr/recruitment/applications">
+    <field name="reason" label="Reason" fieldType="many2one" source="list_reject_reasons" optionLabel="name" required="true"/>
+    <field name="note" label="Note" fieldType="textarea"/>
+  </view>
+</page>

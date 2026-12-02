@@ -31,7 +31,8 @@ fn code_ok(code: &str) -> Result<String> {
 
 #[derive(Deserialize)]
 struct NewComponent {
-    code: String,
+    #[serde(default)]
+    code: Option<String>,
     label: String,
     kind: String,
     #[serde(default)]
@@ -60,7 +61,7 @@ fn yes() -> bool {
 
 fn create_component(input: NewComponent) -> Result<Record> {
     require_admin()?;
-    let code = code_ok(&input.code)?;
+    let code = code_ok(&crate::common::new_code("pay_component", input.code.as_deref(), &input.label)?)?;
     if !matches!(input.kind.as_str(), "earning" | "deduction" | "employer" | "info") {
         return Err(Error::msg("a component is an earning, a deduction, an employer cost or a working figure (info)"));
     }
@@ -172,7 +173,7 @@ fn edit_period(input: EditPeriod) -> Result<Record> {
             continue;
         }
         let (of, ot) = (parse_date(text(&other, "start_date").unwrap_or_default())?, parse_date(text(&other, "end_date").unwrap_or_default())?);
-        if from <= ot && of <= to {
+        if from <= ot && of <= to && companies_meet(text(&existing, "company"), text(&other, "company")) {
             return Err(Error::msg(format!("it overlaps the period `{}`", text(&other, "name").unwrap_or_default())));
         }
     }
@@ -255,7 +256,7 @@ struct Compose {
     extra_inputs: Vec<String>,
 }
 
-const RESERVED_WITH_DEFAULT: &[(&str, i64)] = &[("unpaid_leave_days", 0), ("overtime_hours", 0), ("exemptions_annual", 0), ("other_income_annual", 0)];
+const RESERVED_WITH_DEFAULT: &[(&str, i64)] = &[("unpaid_leave_days", 0), ("overtime_hours", 0), ("exemptions_annual", 0), ("other_income_annual", 0), ("loan_deduction", 0)];
 
 fn compose(input: Compose) -> Result<Record> {
     require_admin()?;
@@ -424,6 +425,18 @@ struct NewPeriod {
     name: String,
     start_date: String,
     end_date: String,
+    /// The company the period is for; left out, it is for every company.
+    #[serde(default)]
+    company: Option<String>,
+}
+
+/// Whether two periods' companies can clash: the same company, or either one covering them all.
+fn companies_meet(a: Option<&str>, b: Option<&str>) -> bool {
+    let key = |c: &str| c.rsplit(':').next().unwrap_or(c).to_string();
+    match (a.filter(|c| !c.is_empty()), b.filter(|c| !c.is_empty())) {
+        (Some(a), Some(b)) => key(a) == key(b),
+        _ => true,
+    }
 }
 
 fn create_period(input: NewPeriod) -> Result<Record> {
@@ -434,11 +447,15 @@ fn create_period(input: NewPeriod) -> Result<Record> {
     }
     for other in db::find::<Record>("pay_period").limit(500).all()? {
         let (of, ot) = (parse_date(text(&other, "start_date").unwrap_or_default())?, parse_date(text(&other, "end_date").unwrap_or_default())?);
-        if from <= ot && of <= to {
+        if from <= ot && of <= to && companies_meet(input.company.as_deref(), text(&other, "company")) {
             return Err(Error::msg(format!("it overlaps the period `{}`", text(&other, "name").unwrap_or_default())));
         }
     }
-    db::create("pay_period", &json!({ "name": input.name, "start_date": format_date(from), "end_date": format_date(to), "status": "open" }))
+    let mut data = json!({ "name": input.name, "start_date": format_date(from), "end_date": format_date(to), "status": "open" });
+    if let Some(company) = input.company.as_deref().filter(|c| !c.is_empty()) {
+        data["company"] = json!(company);
+    }
+    db::create("pay_period", &data)
 }
 
 fn set_period_status(id: &str, status: &str) -> Result<Record> {
@@ -448,14 +465,14 @@ fn set_period_status(id: &str, status: &str) -> Result<Record> {
 }
 
 /// A run must sit inside an open period when the organisation asks for it.
-pub fn check_run_period(start: NaiveDate, end: NaiveDate) -> Result<()> {
+pub fn check_run_period(start: NaiveDate, end: NaiveDate, company: Option<&str>) -> Result<()> {
     let setting: Option<Record> = db::find("pay_setting").first()?;
     if !setting.is_some_and(|s| s.get("require_open_period") == Some(&json!(true))) {
         return Ok(());
     }
     for period in db::find::<Record>("pay_period").filter("status", "open").limit(500).all()? {
         let (from, to) = (parse_date(text(&period, "start_date").unwrap_or_default())?, parse_date(text(&period, "end_date").unwrap_or_default())?);
-        if from <= start && end <= to {
+        if from <= start && end <= to && companies_meet(company, text(&period, "company")) {
             return Ok(());
         }
     }
@@ -466,7 +483,8 @@ pub fn check_run_period(start: NaiveDate, end: NaiveDate) -> Result<()> {
 
 #[derive(Deserialize)]
 struct NewCategory {
-    code: String,
+    #[serde(default)]
+    code: Option<String>,
     label: String,
     #[serde(default)]
     max_amount: Option<String>,
@@ -477,7 +495,7 @@ struct NewCategory {
 
 fn create_category(input: NewCategory) -> Result<Record> {
     require_admin()?;
-    let code = code_ok(&input.code)?;
+    let code = code_ok(&crate::common::new_code("pay_exemption_category", input.code.as_deref(), &input.label)?)?;
     if let Some(max) = &input.max_amount {
         Decimal::parse(max)?;
     }
@@ -764,7 +782,9 @@ struct ByDepartment {
 
 #[derive(Deserialize)]
 struct SimpleSlab {
-    code: String,
+    /// Left out by the form: made from the name. The same name again is a new edition of that slab.
+    #[serde(default)]
+    code: Option<String>,
     name: String,
     currency: String,
     #[serde(default)]
@@ -816,7 +836,7 @@ fn simple_slab(input: SimpleSlab) -> Result<Record> {
         slabs.push((upper, percent / 100.0));
     }
     create_slab(NewSlab {
-        code: input.code,
+        code: input.code.filter(|c| !c.trim().is_empty()).unwrap_or_else(|| crate::common::code_from(&input.name)),
         name: input.name,
         currency: input.currency,
         regime: input.regime,

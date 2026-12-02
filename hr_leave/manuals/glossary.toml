@@ -1,0 +1,44 @@
+[[term]]
+id = "leave_type"
+term = "Leave type"
+definition = "A kind of leave (annual, sick, …) with its own rules: who approves, notice, half days, carry-over and whether a balance may go below zero."
+pages = ["/hr/leave/new"]
+manual = "index"
+
+[[term]]
+id = "balance"
+term = "Leave balance"
+definition = "Days granted, accrued and carried over, minus days used and [reserved](#reservation). Days that expire first are used first."
+pages = ["/hr/leave", "/hr/leave/new"]
+see = ["reservation"]
+manual = "index"
+
+[[term]]
+id = "reservation"
+term = "Reserved days"
+definition = "Days of a request still waiting for a decision. They already count against the [balance](#balance)."
+pages = ["/hr/leave", "/hr/leave/approvals"]
+see = ["balance"]
+manual = "index"
+
+[[term]]
+id = "reversal"
+term = "Reversal"
+definition = "An entry that gives days back when leave is cancelled. Leave entries are never edited or deleted."
+pages = ["/hr/leave/requests/{id}"]
+manual = "index"
+
+[[term]]
+id = "sandwich"
+term = "Sandwich rule"
+definition = "When a leave type has it, weekends and holidays that fall between leave days are counted as leave."
+pages = ["/hr/leave/new"]
+manual = "index"
+
+[[term]]
+id = "carry_forward"
+term = "Carry-forward"
+aliases = ["Carry-over"]
+definition = "Unused days moved into the next year, up to the type's limit. Carried days may expire."
+see = ["balance"]
+manual = "index"

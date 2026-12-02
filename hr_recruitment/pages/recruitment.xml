@@ -1,12 +1,16 @@
 <page route="/hr/recruitment" title="Openings" model="rec_opening" menu_group="Recruitment" icon="user-plus" sort="10" roles="recruiter,recruit_manager">
-  <view type="list" model="rec_opening" source="list_openings">
-    <search/>
+  <view type="list" model="rec_opening" source="list_openings" open="/hr/recruitment/openings/{id}"
+        create="/hr/recruitment/openings/new" create_label="New opening">
+    <search fields="title"/>
+    <filter field="status" label="Status" options="Draft=draft,Open=open,On hold=on_hold,Closed=closed,Filled=filled"/>
     <columns>
       <column field="title" label="Opening"/>
+      <column field="position" label="Position"/>
       <column field="seats" label="Seats"/>
       <column field="seats_filled" label="Filled"/>
+      <column field="closes_on" label="Closes" fieldType="date"/>
       <column field="status" label="Status" fieldType="badge"/>
     </columns>
-    <empty title="No openings" description="A recruitment manager opens one for a position with a free seat."/>
+    <empty title="No openings" description="Use New opening for a position with a free seat, then publish it and add applicants."/>
   </view>
 </page>

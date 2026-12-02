@@ -1,0 +1,15 @@
+<page route="/hr/travel/new" title="Plan a trip" model="trv_trip" menu="false">
+  <view type="form" function="create_trip" submit="Create trip" success="Trip created" redirect="/hr/travel">
+    <group title="The trip" cols="2">
+      <field name="purpose" label="Purpose" required="true"/>
+      <field name="destination" label="Destination" required="true"/>
+      <field name="policy" label="Travel policy" fieldType="many2one" source="list_travel_policies" optionLabel="name" required="true"
+             help="Sets the daily allowance, the lodging cap and who approves."/>
+      <field name="funding" label="Paid by" fieldType="selection" options="Company=company, Sponsor=sponsor, Myself=self"/>
+      <field name="start_date" label="From" fieldType="date" required="true"/>
+      <field name="end_date" label="To" fieldType="date" required="true"/>
+      <field name="meals_provided_days" label="Days with meals provided" fieldType="integer"/>
+      <field name="sponsor_details" label="Sponsor details" fieldType="textarea" colspan="2"/>
+    </group>
+  </view>
+</page>

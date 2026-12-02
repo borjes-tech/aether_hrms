@@ -1,7 +1,6 @@
 <page route="/hr/config/attendance/shifts/new" title="New shift" menu="false" roles="hr_attendance.att_admin">
   <view type="form" function="create_shift" submit="Create" success="Shift created" redirect="/hr/config/attendance/shifts">
     <group title="Shift" cols="2">
-      <field name="code" label="Code" required="true"/>
       <field name="name" label="Name" required="true"/>
       <field name="start_time" label="Start (HH:MM)" required="true"/>
       <field name="end_time" label="End (HH:MM)" required="true"/>

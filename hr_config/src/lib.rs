@@ -36,6 +36,48 @@ handler! {
     }
 }
 
+/// The optional HR apps this plugin configures, by name, as "yes" or "no" (for the home page's `<when>`s).
+const AREAS: [&str; 8] = ["hr_leave", "hr_attendance", "hr_payroll", "hr_recruitment", "hr_onboarding", "hr_career", "hr_documents", "hr_enrollment"];
+
+handler! {
+    fn installed_areas(_: Empty) -> Value {
+        let mut out = json!({});
+        for name in AREAS {
+            out[name] = json!(if plugins::available(name)? { "yes" } else { "no" });
+        }
+        Ok(out)
+    }
+
+    // Sidebar entries (`menu_when`) of the pages each app owns.
+    fn has_hr_leave(_: Empty) -> bool {
+        plugins::available("hr_leave")
+    }
+
+    fn has_hr_attendance(_: Empty) -> bool {
+        plugins::available("hr_attendance")
+    }
+
+    fn has_hr_payroll(_: Empty) -> bool {
+        plugins::available("hr_payroll")
+    }
+
+    fn has_hr_recruitment(_: Empty) -> bool {
+        plugins::available("hr_recruitment")
+    }
+
+    fn has_hr_onboarding(_: Empty) -> bool {
+        plugins::available("hr_onboarding")
+    }
+
+    fn has_hr_career(_: Empty) -> bool {
+        plugins::available("hr_career")
+    }
+
+    fn has_hr_documents(_: Empty) -> bool {
+        plugins::available("hr_documents")
+    }
+}
+
 /// Setup handlers of the owning plugins, offered here so the Configurations app has one place to ask.
 macro_rules! forward {
     ($($name:ident => $plugin:literal;)*) => {
@@ -60,6 +102,11 @@ forward! {
     mark_attendance_bulk => "hr_attendance";
     list_rotations => "hr_attendance";
     list_rule_packs => "hr_payroll";
+    list_tax_rules => "hr_payroll";
+    get_tax_rule => "hr_payroll";
+    list_tax_rule_sources => "hr_payroll";
+    list_tax_rule_bands => "hr_payroll";
+    list_tax_rule_tests => "hr_payroll";
     import_rule_pack => "hr_payroll";
     retire_rule_pack => "hr_payroll";
     reload_shipped_rule_packs => "hr_payroll";

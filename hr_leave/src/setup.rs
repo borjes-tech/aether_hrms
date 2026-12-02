@@ -56,7 +56,8 @@ fn new_type(input: Record) -> Result<Record> {
     if text(&input, "name").is_none() {
         return Err(Error::msg("a leave type needs a name"));
     }
-    let data = pick(&input, TYPE_FIELDS);
+    let mut data = pick(&input, TYPE_FIELDS);
+    data["code"] = json!(crate::common::new_code("leave_type", text(&data, "code"), text(&data, "name").unwrap_or_default())?);
     check_type(&data)?;
     db::create("leave_type", &data).map_err(|e| e.or("could not create the leave type (the name may be taken)"))
 }

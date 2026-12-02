@@ -1,7 +1,6 @@
 <page route="/hr/config/payroll/components/new" title="New component" menu="false" roles="hr_payroll.payroll_admin">
   <view type="form" function="create_pay_component" submit="Create" success="Component created" redirect="/hr/config/payroll/components">
     <group title="Component" cols="2">
-      <field name="code" label="Code" required="true"/>
       <field name="label" label="Label" required="true"/>
       <field name="kind" label="Kind" fieldType="selection" options="earning, deduction, employer, info" required="true"/>
       <field name="source" label="Amount from" fieldType="selection" options="formula, input, amount"/>

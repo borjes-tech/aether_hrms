@@ -2,7 +2,6 @@
   <view type="form" function="create_job" submit="Add job" success="Job added" redirect="/hr/jobs">
     <group title="Job" cols="2">
       <field name="name" label="Name" required="true"/>
-      <field name="code" label="Code"/>
       <field name="department" label="Department" fieldType="many2one" source="list_departments" entity="departments"/>
       <field name="parent" label="Reports to (job)" fieldType="many2one" source="list_jobs" entity="jobs"
              help="Positions of this job report to positions of that job."/>

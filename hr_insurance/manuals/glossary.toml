@@ -1,0 +1,49 @@
+[[term]]
+id = "deductible"
+term = "Deductible"
+aliases = ["Excess"]
+definition = "The part of a year's claims the covered person pays before the insurance pays anything."
+pages = ["/hr/insurance", "/hr/insurance/claim"]
+see = ["copay", "member_limit"]
+manual = "index"
+
+[[term]]
+id = "copay"
+term = "Copay"
+aliases = ["Co-payment"]
+definition = "The percentage of each claim, after the [deductible](#deductible), that the covered person pays."
+pages = ["/hr/insurance", "/hr/insurance/claim"]
+see = ["deductible"]
+manual = "index"
+
+[[term]]
+id = "member_limit"
+term = "Limit"
+aliases = ["Member limit", "Annual limit"]
+definition = "The most the insurance pays for one covered person in a policy year."
+pages = ["/hr/insurance"]
+see = ["deductible"]
+manual = "index"
+
+[[term]]
+id = "preauth"
+term = "Preauthorisation"
+aliases = ["Preauth", "Pre-approval"]
+definition = "An amount approved before planned care, valid until a date, used up by the claims that follow."
+pages = ["/hr/insurance/preauths", "/hr/insurance/preauths/new", "/hr/insurance/preauths/decide"]
+manual = "index"
+
+[[term]]
+id = "policy_year"
+term = "Policy"
+aliases = ["Plan year"]
+definition = "A plan for one year. A renewal is a new policy."
+pages = ["/hr/insurance/policies", "/hr/insurance/policies/new"]
+manual = "admin"
+
+[[term]]
+id = "network"
+term = "Network"
+definition = "The health facilities the insurer works with. Some plans pay only inside the network."
+pages = ["/hr/insurance/providers"]
+manual = "admin"

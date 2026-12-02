@@ -652,7 +652,41 @@ fn snapshot(input: Snapshot) -> Result<Value> {
     Ok(Value::Object(out))
 }
 
+#[derive(Deserialize)]
+struct InCompany {
+    employees: Vec<String>,
+    company: String,
+    /// Whether people with no company of their own count as this company's (it is the default one).
+    #[serde(default)]
+    is_default: bool,
+}
+
+/// Of these people, the ones who belong to the company.
+fn in_company(input: InCompany) -> Result<Vec<String>> {
+    if input.employees.is_empty() {
+        return Ok(Vec::new());
+    }
+    if input.employees.len() > 300 {
+        return Err(Error::msg("ask for 1 to 300 people at a time"));
+    }
+    let key = |id: &str| id.rsplit(':').next().unwrap_or(id).to_string();
+    let people: Vec<Record> = db::find("employee").matching(Filter::one_of("id", input.employees.clone())).limit(300).all()?;
+    Ok(people
+        .iter()
+        .filter(|p| match text(p, "company").filter(|c| !c.is_empty()) {
+            Some(company) => key(company) == key(&input.company),
+            None => input.is_default,
+        })
+        .filter_map(|p| id_of(p).ok().map(str::to_string))
+        .collect())
+}
+
 handler! {
+    /// Which of these people belong to a company, for pay runs.
+    fn employees_in_company(input: InCompany) -> Vec<String> {
+        in_company(input)
+    }
+
     /// The people and their terms on a day, for a batch.
     fn employment_snapshot(input: Snapshot) -> Value {
         snapshot(input)

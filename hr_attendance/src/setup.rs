@@ -84,7 +84,10 @@ fn check_shift(data: &Record) -> Result<()> {
 
 fn new_shift(input: Record) -> Result<Record> {
     require_admin()?;
-    let data = pick(&input, SHIFT_FIELDS);
+    let mut data = pick(&input, SHIFT_FIELDS);
+    if let Some(name) = text(&data, "name").map(str::to_string) {
+        data["code"] = json!(crate::common::new_code("att_shift", text(&data, "code"), &name)?);
+    }
     check_shift(&data)?;
     db::create("att_shift", &data).map_err(|e| e.or("could not create the shift (the code may be taken)"))
 }

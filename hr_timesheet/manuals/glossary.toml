@@ -1,0 +1,13 @@
+[[term]]
+id = "timesheet_entry"
+term = "Timesheet entry"
+definition = "Hours for one day against one project. Final once approved."
+pages = ["/hr/timesheets", "/hr/timesheets/new", "/hr/timesheets/approvals"]
+manual = "index"
+
+[[term]]
+id = "hourly_cost"
+term = "Cost per hour"
+definition = "The rate set on a project, used to show what logged hours cost."
+pages = ["/hr/timesheets/projects", "/hr/timesheets/projects/new"]
+manual = "index"

@@ -1,0 +1,9 @@
+<page route="/hr/recruitment/interviews/{id}/feedback" title="Give feedback" model="rec_feedback" menu="false">
+  <view type="form" function="give_feedback" submit="Send feedback" success="Feedback sent" redirect="/hr/recruitment/interviews/{id}">
+    <field name="rating" label="Rating (1 to 5)" fieldType="integer" required="true"
+           help="Given to every criterion of this round."/>
+    <field name="recommendation" label="Recommendation" fieldType="selection" required="true"
+           options="Strong yes=strong_yes, Yes=yes, No=no, Strong no=strong_no"/>
+    <field name="comment" label="Comment" fieldType="textarea"/>
+  </view>
+</page>

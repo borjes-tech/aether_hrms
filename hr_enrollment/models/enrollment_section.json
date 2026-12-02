@@ -40,6 +40,10 @@
         {
           "id": "opt_i4m6g5hliacrkv24s75u",
           "value": "acknowledgement"
+        },
+        {
+          "id": "opt_tl7gdwfssdw5edoo24qr",
+          "value": "custom"
         }
       ],
       "required": true

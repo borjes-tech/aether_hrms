@@ -320,6 +320,11 @@ handler! {
         list(input)
     }
 
+    /// Changes still waiting for a decision (the reject form's picker).
+    fn pending_career_changes(_: Empty) -> Vec<Record> {
+        list(Search { employee: None, state: Some("pending".into()) })
+    }
+
     fn get_career_change(input: Id) -> Option<Record> {
         db::get("career_change", &input.id)
     }

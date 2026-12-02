@@ -1,0 +1,29 @@
+[[term]]
+id = "session"
+term = "Session"
+definition = "A scheduled run of a course, with a number of seats."
+pages = ["/hr/training", "/hr/training/enrol"]
+manual = "index"
+
+[[term]]
+id = "waiting_list"
+term = "Waiting list"
+aliases = ["Waitlist"]
+definition = "People waiting for a seat in a full [session](#session), in order."
+pages = ["/hr/training/enrol"]
+see = ["session"]
+manual = "index"
+
+[[term]]
+id = "certificate"
+term = "Certificate"
+definition = "Issued when someone passes a course. It may expire."
+pages = ["/hr/training"]
+manual = "index"
+
+[[term]]
+id = "training_budget"
+term = "Training budget"
+definition = "A department's yearly amount for training seats."
+pages = ["/hr/training"]
+manual = "index"

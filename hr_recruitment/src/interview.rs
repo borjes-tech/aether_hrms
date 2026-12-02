@@ -261,6 +261,29 @@ fn list(application: Option<String>) -> Result<Vec<Record>> {
     find.all()
 }
 
+#[derive(Deserialize)]
+struct ScheduleForm {
+    /// The application.
+    id: String,
+    round: String,
+    starts_at: String,
+    ends_at: String,
+    #[serde(default)]
+    location: Option<String>,
+    #[serde(default)]
+    panel: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct FeedbackForm {
+    /// The interview.
+    id: String,
+    rating: i64,
+    recommendation: String,
+    #[serde(default)]
+    comment: Option<String>,
+}
+
 #[derive(Deserialize, Default)]
 struct ForApplication {
     #[serde(default)]
@@ -313,6 +336,34 @@ handler! {
 
     fn list_interviews(input: Option<ForApplication>) -> Vec<Record> {
         list(input.and_then(|i| i.application))
+    }
+
+    /// The interviews of one application (its page passes the application as `id`).
+    fn application_interviews(input: Id) -> Vec<Record> {
+        list(Some(input.id))
+    }
+
+    /// The "Schedule interview" form on an application's page.
+    fn schedule_for_application(input: ScheduleForm) -> Record {
+        schedule(Schedule {
+            application: input.id,
+            round: input.round,
+            starts_at: input.starts_at,
+            ends_at: input.ends_at,
+            location: input.location,
+            panel: input.panel,
+            panel_size: None,
+        })
+    }
+
+    /// The "Give feedback" form on an interview's page: one rating given to every criterion of the round.
+    // shortcut: a form cannot list a round's own criteria, so one rating stands for all of them; rate each
+    // criterion through `submit_feedback` when a page can build fields from the round.
+    fn give_feedback(input: FeedbackForm) -> Record {
+        let interview = require("rec_interview", &input.id, "interview")?;
+        let round = require("rec_round", text(&interview, "round").unwrap_or_default(), "round")?;
+        let scores: BTreeMap<String, i64> = criteria_of(&round)?.into_iter().map(|c| (c.name, input.rating)).collect();
+        submit(Feedback { interview: input.id, scores, recommendation: input.recommendation, comment: input.comment })
     }
 
     fn list_feedback(input: Id) -> Vec<Record> {

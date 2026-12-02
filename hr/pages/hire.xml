@@ -1,4 +1,4 @@
-<page route="/hr/employees/hire" title="New employee" model="employee" menu="false" roles="hr_user,hr_manager">
+<page route="/hr/employees/hire" title="New employee" model="employee" menu_group="Employee" icon="user-plus" sort="11" menu_when="hire_form_needed" roles="hr_user,hr_manager">
   <view type="form" function="hire_employee" submit="Create employee" success="Employee created" redirect="/hr/employees">
     <group title="Photo" cols="1">
       <field name="image" label="Employee photo" fieldType="image"

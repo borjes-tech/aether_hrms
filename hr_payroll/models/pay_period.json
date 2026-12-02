@@ -49,6 +49,16 @@
       "required": true,
       "default": "open",
       "index": "plain"
+    },
+    {
+      "id": "fld_nxja3xjeulirx6wrir22",
+      "name": "company",
+      "label": "%company%",
+      "type": "link",
+      "target": "company.company",
+      "target_id": "mdl_d7q6tyyshp",
+      "index": "plain",
+      "help": "The company this belongs to. Only its people are paid in a run."
     }
   ],
   "view": {

@@ -1,0 +1,23 @@
+[[term]]
+id = "expense_report"
+term = "Expense report"
+aliases = ["Expense claim"]
+definition = "A list of expenses with receipts that you ask to be paid back. Approved by your manager, never by you."
+pages = ["/hr/expenses", "/hr/expenses/new"]
+manual = "index"
+
+[[term]]
+id = "advance"
+term = "Advance"
+aliases = ["Cash advance"]
+definition = "Money paid before you spend it, set off against later [expense reports](#expense_report)."
+pages = ["/hr/expenses"]
+see = ["expense_report"]
+manual = "index"
+
+[[term]]
+id = "expense_policy"
+term = "Expense policy"
+definition = "A rule for a category: warn, ask for a justification, cap the amount or block it."
+pages = ["/hr/expenses/new"]
+manual = "index"

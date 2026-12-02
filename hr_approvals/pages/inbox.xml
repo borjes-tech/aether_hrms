@@ -1,5 +1,5 @@
-<page route="/hr/approvals" title="Approvals" icon="inbox" roles="member">
-  <view type="list" source="approvals_inbox" open="{route}">
+<page route="/hr/approvals" title="Approvals" icon="inbox" roles="member" menu_badge="approvals_inbox">
+  <view type="list" source="approvals_inbox" open="{route}" create="/hr/approvals/reject" create_label="Reject an item">
     <search/>
     <columns>
       <column field="kind" label="Kind" fieldType="badge"/>
@@ -8,6 +8,9 @@
       <column field="when" label="Date"/>
       <column field="detail" label="Detail"/>
     </columns>
+    <actions>
+      <action name="approve" label="Approve" function="approve_inbox_item" confirm="Approve this request?"/>
+    </actions>
     <empty title="Nothing waiting" description="Requests that wait on your decision, from every HR area, appear here."/>
   </view>
 </page>
