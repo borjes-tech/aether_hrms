@@ -1,4 +1,4 @@
-<page route="/hr/recruitment/applications" title="Applications" model="rec_application" menu_group="Recruitment" icon="file-user" sort="20" roles="recruiter,recruit_manager">
+<page route="/hr/recruitment/applications" title="Applications" model="rec_application" menu_group="Recruitment" icon="user-check" sort="20" roles="recruiter,recruit_manager">
   <view type="list" model="rec_application" source="list_applications" open="/hr/recruitment/applications/{id}">
     <search fields="candidate"/>
     <filter field="status" label="Status" options="Active=active,Hired=hired,Rejected=rejected,Withdrawn=withdrawn"/>

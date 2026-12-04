@@ -1,4 +1,4 @@
-<page route="/hr/insurance/preauths" title="Preauthorisations" model="ins_preauth" icon="badge-check" sort="50">
+<page route="/hr/insurance/preauths" title="Preauthorisations" model="ins_preauth" icon="shield-check" sort="50">
   <view type="list" model="ins_preauth" source="list_preauthorisations" create="/hr/insurance/preauths/new" create_label="Ask for approval">
     <filter field="state" options="submitted,approved,rejected,used,expired,cancelled" label="State"/>
     <columns>

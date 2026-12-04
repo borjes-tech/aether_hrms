@@ -86,7 +86,7 @@ function = "migrate_from_benefits"
 help = "Copy health-insurance enrolments (and their dependents) from hr_benefits"
 
 [app]
-icon = "shield-plus"
+icon = "shield-check"
 route = "/hr/insurance"
 description = "Plans, claims and premiums"
 

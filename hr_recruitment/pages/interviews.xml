@@ -1,4 +1,4 @@
-<page route="/hr/recruitment/interviews" title="Interviews" model="rec_interview" menu_group="Recruitment" icon="calendar-clock" sort="30">
+<page route="/hr/recruitment/interviews" title="Interviews" model="rec_interview" menu_group="Recruitment" icon="calendar-days" sort="30">
   <view type="list" model="rec_interview" source="list_interviews" open="/hr/recruitment/interviews/{id}">
     <filter field="status" label="Status" options="Scheduled=scheduled,Held=held,Cancelled=cancelled,No-show=no_show"/>
     <columns>

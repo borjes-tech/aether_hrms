@@ -1,4 +1,4 @@
-<page route="/hr/insurance/providers" title="Health facilities" model="ins_provider" icon="hospital" roles="ins_admin,ins_reviewer" menu_group="Setup" sort="33">
+<page route="/hr/insurance/providers" title="Health facilities" model="ins_provider" icon="heart-pulse" roles="ins_admin,ins_reviewer" menu_group="Setup" sort="33">
   <view type="list" model="ins_provider" source="list_insurance_providers" create="/hr/insurance/providers/new" create_label="New facility">
     <filter field="is_network" options="In network=true,Outside=false" label="Network"/>
     <columns>

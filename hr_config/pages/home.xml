@@ -57,8 +57,8 @@
   <when source="installed_areas" field="hr_enrollment" is="yes">
     <tiles title="Enrollment" cols="4">
       <tile label="Enrollment" description="How long a new hire's invitation link stays valid" href="/hr/enrollments/settings" icon="user-plus"/>
-      <tile label="Enrollment policies" description="The policies a new hire reads and accepts when enrolling" href="/hr/enrollments/policies" icon="scroll-text"/>
-      <tile label="Enrollment custom fields" description="Your own questions for new hires, such as a degree" href="/hr/enrollments/fields" icon="list-plus"/>
+      <tile label="Enrollment policies" description="The policies a new hire reads and accepts when enrolling" href="/hr/enrollments/policies" icon="file-text"/>
+      <tile label="Enrollment custom fields" description="Your own questions for new hires, such as a degree" href="/hr/enrollments/fields" icon="list-checks"/>
     </tiles>
   </when>
   <when source="installed_areas" field="hr_onboarding" is="yes">

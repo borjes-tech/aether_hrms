@@ -23,7 +23,7 @@
     <tile label="Employees" description="Everyone who works here" href="/hr/employees" icon="users"/>
     <tile label="Recruitment" description="Openings, applications and offers" href="/hr/recruitment" icon="user-plus"/>
     <tile label="Pay runs" description="Calculate, approve and pay" href="/hr/payroll" icon="wallet"/>
-    <tile label="Grievances" description="Confidential cases" href="/hr/grievances" icon="shield-alert"/>
+    <tile label="Grievances" description="Confidential cases" href="/hr/grievances" icon="shield"/>
     <tile label="Organisation chart" description="Who reports to whom" href="/hr/org-chart" icon="network"/>
     <tile label="Setup" description="HR, leave, attendance and payroll settings" href="/hr/config" icon="settings"/>
   </tiles>
