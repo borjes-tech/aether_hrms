@@ -14,7 +14,7 @@ Skills keep a history of levels, who gave them and why, and are compared with a 
 Written in Rust. 
 See docs/design.md in this plugin (hr_performance/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

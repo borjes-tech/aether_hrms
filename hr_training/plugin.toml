@@ -15,7 +15,7 @@ mandatory certificates are listed for the people who need them.
 Written in Rust. 
 See docs/design.md in this plugin (hr_training/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_performance"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

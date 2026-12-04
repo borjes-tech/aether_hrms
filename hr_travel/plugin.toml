@@ -14,7 +14,7 @@ open its expense report in hr_expense, once each, and is completed after it ends
 . Written in Rust.
 See docs/design.md in this plugin (hr_travel/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_expense", "currency"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

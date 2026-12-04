@@ -9,7 +9,7 @@ A single Apps tile for HRMS configuration. The home page lists setup areas
 (leave, attendance, payroll, banks, work locations, cost centres, recruitment, …)
 so day-to-day apps stay focused on work, not admin. Handlers call into the owning plugins.
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 optional_dependencies = ["hr_leave", "hr_attendance", "hr_payroll", "hr_recruitment", "hr_onboarding", "hr_career", "hr_documents", "hr_enrollment"]
 capabilities = ["plugins::call"]

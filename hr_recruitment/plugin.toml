@@ -14,7 +14,7 @@ the opening's salary band unless someone says why. The hire itself is done by HR
 its holds and checks apply. Written in Rust.
 See docs/design.md in this plugin (hr_recruitment/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "party", "currency"]
 capabilities = ["db::query", "db::mutate", "db::transaction", "events::emit", "plugins::call", "ocr::parse"]
 # The career site: anonymous visitors may list open jobs and apply, nothing else.

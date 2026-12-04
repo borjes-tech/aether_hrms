@@ -12,7 +12,7 @@ plugin's hire_employee, so hire holds and every HR check still apply; the employ
 The link carries a random token; only its SHA-256 is stored, it expires, and it stops working once the enrollment is
 approved, cancelled or expired. Written in Rust. See docs/design.md.
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "party", "country"]
 capabilities = ["db::query", "db::mutate", "plugins::call", "events::emit", "events::subscribe", "communication::send", "email::send", "settings::get", "media::protect"]
 access_models = [

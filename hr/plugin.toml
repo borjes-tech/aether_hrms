@@ -10,7 +10,7 @@ report to each other, their dependents and skills, and a dated history of employ
 employer. Other plugins (leave, attendance, recruitment, a government registry) build on it. Written in Rust.
 See docs/design.md in this plugin (hr/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["party", "country", "currency", "company", "base_ui"]
 # Hiring goes through these when installed; without both, the plain New employee form is offered.
 optional_dependencies = ["hr_enrollment", "hr_recruitment"]

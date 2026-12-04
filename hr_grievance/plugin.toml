@@ -15,7 +15,7 @@ the investigator. A decided case can be appealed once within 14 days, to a new i
 itself. Written in Rust.
 See docs/design.md in this plugin (hr_grievance/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

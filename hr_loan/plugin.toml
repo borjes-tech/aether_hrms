@@ -15,7 +15,7 @@ disbursement and passes to the employee when the loan is paid off. A foreclosure
 by editing. Designed from first principles. Written in Rust.
 See docs/design.md in this plugin (hr_loan/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "currency", "hr_assets"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

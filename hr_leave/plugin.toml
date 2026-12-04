@@ -13,7 +13,7 @@ holiday calendar, is held against the balance, and is decided by their manager, 
 job grants earned leave, lapses carried days and puts people on leave and back. Written in Rust.
 See docs/design.md in this plugin (hr_leave/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "calendar", "hr_compensation"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

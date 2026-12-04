@@ -12,7 +12,7 @@ the hire has stayed that long and is still working; leaving forfeits it. Payment
 once, never to the referrer for themselves. Written in Rust.
 See docs/design.md in this plugin (hr_referral/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_recruitment", "hr_compensation", "currency", "party"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

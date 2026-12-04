@@ -14,7 +14,7 @@ Letters are made from templates with placeholders and a missing value is an erro
 Written in Rust. 
 See docs/design.md in this plugin (hr_career/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_compensation"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

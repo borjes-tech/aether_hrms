@@ -12,7 +12,7 @@ backwards. `outstanding_assets` lists what a leaver still holds, for the departu
 Written in Rust. 
 See docs/design.md in this plugin (hr_assets/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

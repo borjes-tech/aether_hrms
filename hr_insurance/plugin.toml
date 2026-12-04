@@ -13,7 +13,7 @@ reimbursement exactly once. Premiums are split between employer and employee, th
 deduction, and the plugin announces premium and claim events for the ledger. Written in Rust.
 See docs/design.md in this plugin.
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_compensation", "hr_payroll", "hr_benefits", "currency"]
 capabilities = ["db::query", "db::mutate", "db::transaction", "events::emit", "events::subscribe", "plugins::call"]
 access_models = [

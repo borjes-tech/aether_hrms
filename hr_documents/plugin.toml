@@ -11,7 +11,7 @@ have one primary. Bank accounts share net salary by percentage and the shares mu
 and a documents administrator can read and change them. Written in Rust.
 See docs/design.md in this plugin (hr_documents/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "country"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

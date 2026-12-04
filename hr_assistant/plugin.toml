@@ -7,7 +7,7 @@ description = "Answers questions about the company's HR policies from the docume
 long_description = """
 HR administrators index policy documents (a handbook, a leave policy: any PDF, Office file or scan stored in the organization's media). Anyone can then ask a question in plain words and get an answer written only from those documents, with the passages it used. It reads documents with the kernel's document parsing (`ocr::parse`), remembers them for search by meaning (`ai::index`) and writes the answer with the organization's own AI provider (`ai::complete`), so it needs AI turned on and an embedding model set. The assistant in the web app can also use it as a tool. Written in Rust.
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = []
 capabilities = ["ocr::parse", "ai::complete", "ai::embed"]
 access_models = []

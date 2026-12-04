@@ -14,7 +14,7 @@ one.
 gratuity. Written in Rust.
 See docs/design.md in this plugin (hr_compensation/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 capabilities = ["db::query", "db::mutate", "db::transaction", "plugins::call"]
 access_models = [

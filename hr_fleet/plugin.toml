@@ -7,7 +7,7 @@ description = "Vehicles, who holds them, fuel and trip logs, and services with t
 long_description = """
 One person holds a vehicle at a time: assigning it ends the previous assignment the same day. Logs and services carry an odometer reading and a reading never goes down. Services can name a next-due date, and a list shows what is due soon. Written in Rust.
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 capabilities = ["db::query", "db::mutate", "plugins::call", "events::subscribe"]
 access_models = [

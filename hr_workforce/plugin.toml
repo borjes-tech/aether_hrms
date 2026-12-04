@@ -14,7 +14,7 @@ refuse overlapping approved plans for one position.
 requisition. Written in Rust.
 See docs/design.md in this plugin (hr_workforce/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_recruitment"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [

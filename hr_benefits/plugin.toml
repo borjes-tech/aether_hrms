@@ -14,7 +14,7 @@ enrolment per plan and year, no overlapping windows.
 claim and ledger, and employee health insurance. Written in Rust.
 See docs/design.md in this plugin (hr_benefits/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "hr_compensation", "currency"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call", "events::subscribe"]
 access_models = [

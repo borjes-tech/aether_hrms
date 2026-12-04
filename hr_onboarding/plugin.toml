@@ -15,7 +15,7 @@ Tasks are never deleted: cancelling a run voids them.
 Version 0.2 adds a confidential exit interview (one per departure) and a final settlement builder that pulls open loans, outstanding assets, encashable leave and gratuity into settlement lines and return items. Written in Rust.
 See docs/design.md in this plugin (hr_onboarding/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "party", "calendar", "hr_loan", "hr_assets", "hr_leave", "hr_compensation"]
 capabilities = ["db::query", "db::mutate", "events::emit", "events::subscribe", "plugins::call"]
 access_models = [

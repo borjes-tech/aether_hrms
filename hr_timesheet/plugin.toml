@@ -7,7 +7,7 @@ description = "Hours against projects, approved by the manager, summarised by pr
 long_description = """
 A person logs hours for a day (never more than 24 in total) against a project and submits them. Their manager, or a timesheet administrator, approves or rejects; nobody approves their own hours; an approved entry is final. Projects carry a cost per hour so a summary can say what the hours cost. Written in Rust.
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr"]
 capabilities = ["db::query", "db::mutate", "plugins::call"]
 access_models = [

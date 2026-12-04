@@ -13,7 +13,7 @@ posts accounting entries: approval announces the report with its lines, and a fi
 answers with reimbursement events. Written in Rust.
 See docs/design.md in this plugin (hr_expense/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "currency"]
 # With hr_compensation installed and the setting on, approved reimbursements are paid through payroll.
 optional_dependencies = ["hr_compensation"]

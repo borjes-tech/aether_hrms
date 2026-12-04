@@ -16,7 +16,7 @@ approver is not the person who made the run; approval announces the totals by co
 Employees read their own payslips once the run is approved. Written in Rust.
 See docs/design.md in this plugin (hr_payroll/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "currency", "country", "company", "hr_leave", "hr_attendance", "hr_compensation", "hr_documents"]
 # Loan repayments are deducted when hr_loan is installed (structures declare the input `loan_deduction`).
 optional_dependencies = ["hr_loan"]

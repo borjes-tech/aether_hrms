@@ -14,7 +14,7 @@ or an attendance administrator, never by the person.
 Written in Rust.
 See docs/design.md in this plugin (hr_attendance/docs/design.md).
 """
-authors = [{ name = "Aether", email = "hello@aether.local" }]
+authors = [{ name = "Börje's Tech", email = "info@borjestech.com" }]
 dependencies = ["hr", "calendar", "hr_leave"]
 capabilities = ["db::query", "db::mutate", "events::emit", "plugins::call"]
 access_models = [
